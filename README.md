@@ -28,7 +28,7 @@
 
 # 한국어
 
-[다운로드](#다운로드) · [소개와 튜토리얼](#소개와-튜토리얼) · [기능](#기능) · [설치와 업데이트](#설치와-업데이트) · [요구 사항](#요구-사항) · [자주 묻는 질문](#자주-묻는-질문)
+[다운로드](#다운로드) · [소개와 튜토리얼](#소개와-튜토리얼) · [기능](#기능) · [운용 사례](#운용-사례) · [설치와 업데이트](#설치와-업데이트) · [요구 사항](#요구-사항) · [자주 묻는 질문](#자주-묻는-질문)
 
 HYSYS Companion은 Aspen HYSYS 옆에서 쓰는 Windows 데스크톱 앱이에요. 새 케이스를 말이나 PFD 그림으로 만들고, 열려 있는 케이스에 묻고, 말로 바꿔요. 바뀔 내용을 먼저 보여주고, 승인한 뒤에만 HYSYS에 적용해요.
 
@@ -197,6 +197,326 @@ HYSYS Companion은 Aspen HYSYS 옆에서 쓰는 Windows 데스크톱 앱이에�
 - HYSYS에 확인 창이 떠 있으면 앱은 창을 누르지 않고 기다려요. 창 내용은 진행 카드에 보여줘요. 예외는 하나예요. 앱이 만든 확인용 복사본을 활성화할지 묻는 창에는 앱이 "아니요"로 답해요.
 - 진단 정보는 설정에서 저장할 수 있어요. 키는 지우고 저장하지만 파일 경로는 남아요.
 
+## 운용 사례
+
+아래 9개는 테스트용으로 만든 데모 케이스예요. 숫자는 플랜트 데이터가 아니라 HYSYS가 푼 결과예요. 각 사례에서 AI 에이전트(Claude Code)가 HYSYS Companion [플러그인](https://github.com/wjgoarxiv/hysys-companion-plugin) 도구만으로 열린 케이스를 읽고, 변경안을 사본에서 시험하고, 스터디를 사본에서 돌린 뒤, 회의용 메모를 썼어요. 사람은 처음 질문만 줬어요. 아홉 건 모두 열린 케이스는 바뀌지 않았고 적용 요청도 없었어요. 그림은 앱의 `export_report`가 케이스 연결에서 그린 연결도예요(HYSYS 화면 배치는 아니에요). 메모가 짚은 한계와 계산하지 못한 조건도 그대로 적었어요. 1~7번은 v0.10.52 이전 엔진으로 돌려서 `change_request_trial`이 값 미리보기만 했어요. 지금은 변경안을 사본에서 풀어요(8·9번).
+
+| # | 케이스 | 운전 질문 | 스터디 / 실행 | 핵심 결과 |
+|---|---|---|---|---|
+| 1 | `lng_bunkering_demo.hsc` | 수급선 탱크압이 오르면 BOG 압축기 동력과 쿨러 열부하는 어떻게 바뀌나? | 2건 / 7회 (7회 수렴) | BOG 압력 101.3 → 200.0 kPa에서 K-100 동력 188.1 → 109.3 kW, E-100 열부하 338.8 → 258.9 kW. 다만 BOG 유량이 입력 고정값이라 "현 사양으로 충분하다"는 근거로는 부족 |
+| 2 | `lng_terminal_pts_bunkering.hsc` | 벙커링 속도를 1,500 → 2,000 m³/h로 올려도 BOG 압축기 K-101이 버티나? | 결과 낸 스터디 2건 / 19회 (16회 수렴, 3회 실패) | 부두 배관 입열이 평소(95 kW)일 때 2,000 m³/h는 K-101 흡입 7,200 kg/h(정격 8,000 kg/h의 90 %). 입열이 10배(950 kW)면 8,543 kg/h로 정격 초과 |
+| 3 | `megi_fgss.hsc` | ME-GI 연료가스 온도를 45 → 55 °C로 올려도 HP 기화기와 HP 펌프가 부하별로 정격 안에 드나? | 2건 / 11회 (6회 수렴, 5회 실패) | 45 °C, 100% MCR에서 E-201 열부하 1,437.39 kW(정격 1,600 kW의 89.8 %). 55 °C는 계산하지 못해 판단 보류 |
+| 4 | `fpso_teg_dehydration.hsc` | 입구 가스가 뜨겁고 TEG 순환량을 줄이면 건조 가스 수분 84 ppmv 기준을 지키나? | 2건 / 23회 (23회 수렴) | 입구 30 °C에서는 전 순환량이 기준 이내(65.1~65.6 ppmv), 35 °C부터는 전부 초과(86.1~86.4 ppmv). 순환량 25 % 감소는 65.6 → 65.2 ppmv |
+| 5 | `fpso_gas_compression.hsc` | 수반가스량이 늘면 압축기 구동기(각 4,500 kW)와 냉각기(각 9,000 kW) 한계 안에서 돌 수 있나? | 2건 / 9회 (8회 수렴, 1회 실패) | 냉각기 출구 35 °C에서 설계의 105 %까지는 한계 안, 110 %에서 K-100 4,569 kW와 E-101 9,144 kW가 한계 초과. 40 °C 이상은 계산하지 못함 |
+| 6 | `fpso_dewpoint_control.hsc` | 하절기 칠러 가용 열부하 1,400 kW 안에서 칠러 출구 온도를 어디까지 올려야 하나? | 2건 / 38회 (38회 수렴) | 현재 -15 °C는 설계 유량에서 1,569.8 kW로 한계 초과. -10 °C로 올리면 1,169.8 kW. 단, 교환기 열수지가 287.4 kW 어긋나 보정하면 결론이 달라짐 |
+| 7 | `fpso_fuel_gas_conditioning.hsc` | 예열기 E-400을 우회해 예열 없이 가스터빈 연료가스를 공급할 수 있나? | 3건 / 30회 (30회 수렴) | 예열 없이는 KO 드럼 액이 688 kg/h(한계 300 kg/h). 검토한 16개 조합 모두 한계 초과(563~2,330 kg/h) |
+| 8 | `ccs_co2_compression.hsc` | 겨울에 E-503 출구가 20 °C까지 내려가도 액체 CO2 없이 압축기 한계 안에서 운전되나? | 2건 + 변경 시험 사본 1회 / 29회 (29회 수렴) | E-503 출구 20 °C에서 V-503 액량 0, 이슬점 여유 10.52 °C(요구 10 °C). 만족 범위는 E-503 출구 20~35 °C, CO2 100~130 t/h. 권고 설정값 25 °C |
+| 9 | `fsru_regas_recondenser.hsc` | 야간 저송출(100 t/h)과 STS 중 BOG 12 t/h에서 재응축기 벤트 없이 운전되나? 압력을 1,000 kPa로 올리면 나아지나? | 2건 + 변경 시험 사본 1회 / 65회 (65회 수렴) | 64회 모두 벤트 0. 실제 제약은 BOG 12 t/h에서 K-601 742.9 kW(정격 700 kW). 1,000 kPa에서는 10 t/h부터 정격 초과라 800 kPa 유지 권고 |
+
+<details>
+<summary><b>1. LNG 벙커링선: 탱크압과 BOG 계통</b> · 수급선 탱크압이 오르면 BOG 압축기 동력과 쿨러 열부하는 어떻게 바뀌나?</summary>
+
+<p align="center"><img src="assets/cases/lng_bunkering_demo.svg" width="720" alt="Connection sketch of lng_bunkering_demo.hsc exported by HYSYS Companion"></p>
+
+`lng_bunkering_demo.hsc`
+
+**상황.** 7,500 m³급 LNG 벙커링선 기본설계 중인 엔지니어가 오후 선주 기술회의를 앞두고 있어요. 선주는 "수급선 탱크 운전압이 가정보다 높아질 수 있으니, BOG 압축기 동력과 후단 쿨러 열부하가 얼마나 늘고 현 사양으로 버티는지 근거를 달라"고 할 예정이에요. 변경안 시험, 압력 스윕, 스트림 표, 한 장짜리 메모를 요청했고, 적용 요청은 내지 말라고 했어요.
+
+**케이스.** 유닛은 5개예요: P-100 펌프, VLV-100 밸브, V-100 플래시 드럼, K-100 압축기, E-100 쿨러. BOG 기준값은 101.325 kPa, 25 °C, 100 kgmole/h(2,955.6 kg/h)예요. K-100 토출은 600 kPa, 152.4 °C이고, E-100 출구는 580 kPa, -40 °C예요. 기준 동력은 K-100 188.1 kW, E-100 열부하 338.8 kW예요.
+
+**에이전트가 한 일.** HYSYS Companion 도구를 44번 호출했어요(거절된 호출 포함): 상태·구성 읽기(`status`, `case_overview`, `problems`, `case_item` 3회, `studies_catalog`), 변경안 작성·시험(`change_request_create`, `change_request_trial` 각 1회), 스터디(`study_from_words` 2회, `study_create_and_start` 3회, `study_get` 27회), 내보내기(`export_streams` 2회, `export_study` 1회). `change_request_trial`은 값만 바꾼 미리보기라 사본을 풀지 않아서, 숫자는 사본 스터디에서 얻었어요.
+- 스터디 1: BOG 압력 101.325~401.325 kPa를 5단계로 스윕, 기준 런 포함 6회, 6회 모두 수렴.
+- 스터디 2: BOG 200 kPa 변경안 검증(매트릭스), 1회, 수렴. 200 kPa는 선주가 준 값이 아니라 에이전트가 정한 시험값이에요.
+- 내보낸 파일: 스트림 표(xlsx), 스터디 결과(xlsx).
+- 열린 케이스는 바뀌지 않았고 적용 요청도 없었어요.
+
+**결과.** 가정: 압축기 흡입압 = 수급선 탱크 증기 귀환압, 배관 손실 무시, BOG 유량·온도와 토출압 600 kPa 고정.
+
+| BOG 압력 (kPa) | K-100 동력 (kW) | E-100 열부하 (kW) | K-100 토출온도 (°C) | BOG 유량 (kg/h) |
+|---|---|---|---|---|
+| 101.3 (기준) | 188.1 | 338.8 | 152.4 | 2,955.6 |
+| 176.3 | 123.3 (-34.5 %) | 273.2 (-19.4 %) | 112.0 | 2,955.6 |
+| 200.0 (변경안) | 109.3 (-41.9 %) | 258.9 (-23.6 %) | 102.8 | 2,955.6 |
+| 251.3 | 84.7 (-55.0 %) | 233.8 (-31.0 %) | 86.4 | 2,955.6 |
+| 326.3 | 57.8 (-69.3 %) | 206.0 (-39.2 %) | 67.8 | 2,955.6 |
+| 401.3 | 37.4 (-80.1 %) | 184.7 (-45.5 %) | 53.2 | 2,955.6 |
+
+**해석.** 이 모델에서는 흡입압이 오르면 압축비가 줄어서 동력과 쿨러 열부하가 함께 줄어요. 200 kPa에서 동력은 78.8 kW, 열부하는 79.9 kW 줄어서, 줄어든 압축열이 그대로 쿨러 부하에서 빠지는 구조예요. BOG 유량이 같다면 탱크압 상승은 K-100과 E-100의 설계 지배 조건이 되지 않아요. 하지만 BOG 유량이 입력 고정값이고, 공급 조성이 임시값(C1/C2/C3/N2 각 25 mol%)이며, Terminal_LNG가 액체가 아니라 기체로 들어가 있어서(펌프 동력 809.9 kW, 출구 458 °C) 이 결과만으로 "현 사양으로 충분하다"고 말하기는 어려워요. 선주의 탱크압 범위와 귀환 유량, 실제 조성, K-100 정격과 효율을 받아서 다시 계산해야 해요.
+
+</details>
+
+<details>
+<summary><b>2. LNG 터미널 PTS 벙커링 2,000 m³/h</b> · 벙커링 속도를 1,500에서 2,000 m³/h로 올려도 BOG 압축기 K-101이 버티나?</summary>
+
+<p align="center"><img src="assets/cases/lng_terminal_pts_bunkering.svg" width="880" alt="Connection sketch of lng_terminal_pts_bunkering.hsc exported by HYSYS Companion"></p>
+
+`lng_terminal_pts_bunkering.hsc`
+
+**상황.** LNG 인수기지 공정기술팀 엔지니어가 다음 달 첫 파이프-투-쉽(PTS) 벙커링을 준비하고 있어요. 대상은 15,000 TEU급 LNG 추진 컨테이너선(연료탱크 12,000 m³)이에요. 선사는 체류 시간을 줄이려고 속도를 1,500 → 2,000 m³/h로 올리고 싶고, 연료탱크 압력이 50 kPag(약 151 kPa)에 닿으면 벙커링을 멈춰요. 엔지니어는 K-101 부하와 선측 증기 발생을 숫자로 보고, 속도·탱크 압력·부두 배관 입열 중 중요한 변수를 스터디로 골라 달라고 했어요.
+
+**케이스.** 저장탱크 → 인탱크 펌프 P-101 → 부두 배관 입열 E-101 → 선측 매니폴드 → 연료탱크 충전(VLV-101, V-101) → 증기 회수(MIX-101, E-102) → 저장탱크 BOG와 합류(MIX-102) → BOG 압축기 K-101 → 재액화기 구성이에요. 기준(1,500 m³/h)에서 벙커링은 675,000 kg/h(선측 1,506 m³/h), 선측 탱크 121 kPa, 매니폴드 LNG -161.4 °C예요. K-101 흡입은 6,400 kg/h(저장탱크 BOG 4,000 + 선측 증기 2,400), -135.3 °C, 108 kPa → 900 kPa, 452 kW예요. 설비 자료: K-101 정격 8,000 kg/h(흡입 108 kPa 기준), 모터 600 kW. 부두 배관 입열은 평소 약 95 kW인데 처음 30분은 몇 배 클 수 있어요.
+
+**에이전트가 한 일.** 도구를 29번 호출했어요(거절된 호출 포함): 읽기(`status` 2회, `case_overview`, `problems`, `case_item` 3회, `studies_catalog`), 변경안(`change_request_create`, `change_request_trial` 각 1회), 스터디(`study_from_words` 2회, `study_create_and_start` 4회, `study_get` 8회, `study_cancel` 1회), 내보내기(`export_streams` 2회, `export_study` 2회). 변경안은 벙커링 유량과 선측 밀림 증기를 4/3배로 함께 키웠고, `change_request_trial`은 미리보기만 돌려줘서 숫자는 스터디에서 얻었어요.
+- 스터디 4건을 시작했어요. 첫 건(감시 항목을 읽지 못해 2회 실패)과 둘째 건(취소 후 다시 만듦)은 버렸어요.
+- 결과 스터디 A: 벙커링 속도 × 부두 배관 입열 × 선측 탱크 압력 매트릭스, 기준 포함 14회 중 11회 수렴. 탱크 압력(141, 151 kPa)을 바꾼 3회는 쓰기 오류로 실패했어요.
+- 결과 스터디 B: 플래시 시작점 확인(속도 × 입열), 5회 모두 수렴.
+- 내보낸 파일: 기준 스트림 표(xlsx), 스터디 결과 2건(xlsx).
+- 열린 케이스는 바뀌지 않았고 적용 요청도 없었어요.
+
+**결과.** 선측 밀림 증기는 벙커링 속도에 비례하도록 반영했어요.
+
+| 경우 | 부두 배관 입열 | 선측 플래시 (kg/h) | K-101 흡입 (kg/h) | K-101 동력 (kW) | 정격 대비 (유량 / 동력) |
+|---|---|---|---|---|---|
+| 1,500 m³/h (기준) | 95 kW | 0 | 6,400 | 452 | 80 % / 75 % |
+| 1,750 m³/h | 95 kW | 0 | 6,800 | 482 | 85 % / 80 % |
+| 2,000 m³/h (요청안) | 95 kW | 0 | 7,200 | 511 | 90 % / 85 % |
+| 2,000 m³/h | 285~665 kW (3~7배) | 0 | 7,200 | 511 | 90 % / 85 % |
+| 2,000 m³/h | 950 kW (10배) | 1,343 | 8,543 | 586 | 107 % / 98 % |
+| 1,500 m³/h | 665 kW (7배) | 704 | 7,104 | 491 | 89 % / 82 % |
+| 1,500 m³/h | 950 kW (10배) | 2,525 | 8,925 | 592 | 112 % / 99 % |
+| 1,000 m³/h | 475 kW (5배) | 671 | 6,271 | 430 | 78 % / 72 % |
+
+**해석.** 정상 냉각 상태(입열 95 kW)에서는 2,000 m³/h도 K-101 정격 안이에요(유량 90 %, 동력 85 %, 여유 800 kg/h). 입열이 평소의 약 7배(665 kW)여도 2,000 m³/h는 플래시 0이었지만, 10배(950 kW)에서는 1,500·2,000 m³/h 모두 정격 유량 8,000 kg/h를 넘었어요. 같은 입열이면 저속일수록 kg당 가열이 커져 플래시가 먼저 생기므로, 첫 30분의 실제 입열이 판단의 핵심이에요. 메모는 매니폴드 LNG -160.7 °C 이하, K-101 흡입 7,600 kg/h 이하를 조건으로 한 2,000 m³/h 조건부 수용과 1,000 → 1,500 m³/h 단계 램프업을 제안했어요. 한계도 있어요. 탱크 압력을 121 kPa로 고정해서 압력 상승 속도는 계산 범위 밖이고, K-101 효율값이 읽히지 않아 511 kW를 모터 600 kW와 비교하려면 기계·모터 손실을 더해야 해요.
+
+</details>
+
+<details>
+<summary><b>3. ME-GI 연료가스 공급(FGSS)</b> · ME-GI 연료가스 온도를 45 °C에서 55 °C로 올려도 HP 기화기와 HP 펌프가 부하별로 정격 안에 드나?</summary>
+
+<p align="center"><img src="assets/cases/megi_fgss.svg" width="720" alt="Connection sketch of megi_fgss.hsc exported by HYSYS Companion"></p>
+
+`megi_fgss.hsc`
+
+**상황.** ME-GI 주기관을 단 15,000 TEU급 LNG 추진 컨테이너선의 FGSS를 맡은 엔지니어예요. 엔진메이커는 ME-GI 입구 연료가스 온도를 45 → 55 °C로 올려 달라고 하고, 선주는 저부하(25~50% MCR) 장시간 운전에서도 HP 펌프와 기화기가 정격 안에서 도는지 근거를 요구해요. 55 °C 변경안 시험, 부하 25·50·75·100% MCR 스터디, 버전 기록 확인, 스트림 표와 HTML 보고서를 요청했어요.
+
+**케이스.** 연료탱크 LNG → LP 펌프 P-201 → HP 펌프 P-202(300 bar) → HP 기화기 E-201(글리콜수 가열) → ME-GI, 그리고 연료탱크 BOG → LP BOG 압축기 K-201 → BOG 가열기 E-202 → 발전기관/GCU 구성이에요. 100% MCR 기준 연료는 8,400 kg/h이고 FG to ME-GI는 45.0 °C, 29,700 kPa예요. 설비 사양: P-202 2기(1기 예비) 대당 모터 300 kW, 최소 안정 유량 2,000 kg/h, E-201 정격 1,600 kW, K-201 정격 700 kg/h.
+
+**에이전트가 한 일.** 도구를 28번 호출했어요(거절된 호출 포함): 읽기(`status`, `case_overview`, `problems`, `versions_list` 2회, `case_item` 3회, `studies_catalog`), 변경안(`change_request_create`, `change_request_trial` 각 1회), 스터디(`study_from_words` 2회, `study_create_and_start` 4회, `study_get` 6회), 내보내기(`export_streams` 2회, `export_report` 2회, `export_study` 1회).
+- 스터디 1: 연료 유량을 MCR에 비례해 25·50·75·100%로 바꾼 스윕(45 °C), 기준 포함 5회, 5회 모두 수렴.
+- 스터디 2: 55 °C를 찾으려고 E-201 열부하를 바꿔 본 탐색, 6회 중 1회 수렴, 5회는 쓰기 오류로 실패.
+- 55 °C 변경안은 `change_request_trial`이 미리보기만 돌려줬고, 스터디에서는 ME-GI 입구 온도를 바꿀 수 없다는 이유로 거절됐어요. 그래서 55 °C 열부하는 계산하지 못했어요.
+- 내보낸 파일: 스트림 표(xlsx), 케이스 보고서(html), 부하 스터디 결과(xlsx). 도구 문제 9건은 메모에 그대로 적었어요.
+- 열린 케이스는 바뀌지 않았고 적용 요청도 없었어요.
+
+**결과.** 45 °C 기준, 연료 유량을 MCR에 비례해 바꾼 사본 스터디예요.
+
+| 부하 | 연료 유량 (kg/h) | P-202 동력 (kW) (모터 300 kW 대비) | E-201 열부하 (kW) (정격 1,600 kW 대비) | 최소 유량 2,000 kg/h 대비 |
+|---|---|---|---|---|
+| 25% MCR | 2,100 | 55.14 (18.4 %) | 359.35 (22.5 %) | +100 kg/h (5 %) |
+| 50% MCR | 4,200 | 110.29 (36.8 %) | 718.70 (44.9 %) | 2.1배 |
+| 75% MCR | 6,300 | 165.43 (55.1 %) | 1,078.05 (67.4 %) | 3.15배 |
+| 100% MCR | 8,400 | 220.58 (73.5 %) | 1,437.39 (89.8 %) | 4.2배 |
+| 100% MCR, 55 °C | 8,400 | 계산 못함 | 계산 못함 (판단 보류) | - |
+
+**해석.** 45 °C에서는 전 부하에서 P-202가 모터 300 kW 안에 있고, 동력과 열부하는 유량에 정비례해요. 문제는 E-201이에요. 100% MCR에서 이미 정격의 89.8 %를 쓰고 있어서, 55 °C로 올렸을 때 남은 162.6 kW(10.2 %) 안에 들어오는지가 핵심인데 이번에는 계산하지 못했어요. 25% MCR의 연료 유량 2,100 kg/h는 P-202 최소 안정 유량보다 100 kg/h(5 %)만 많아서, 그 아래로 내려가는 구간(비례 기준 약 23.8% MCR 이하)에는 최소 유량 재순환이나 운전 방안이 필요해요. 55 °C를 HYSYS에서 직접 풀어 확인하고, 100% MCR에서 1,600 kW를 넘으면 기화기 정격이나 글리콜수 조건을 검토하라는 것이 메모의 다음 단계예요. P-202 효율을 70 %로 고정했고 K-201 효율값이 읽히지 않았다는 한계도 있어요.
+
+</details>
+
+<details>
+<summary><b>4. TEG 탈수 흡수탑</b> · 입구 가스가 뜨겁고 TEG 순환량을 줄이면 건조 가스 수분 84 ppmv 기준을 지키나?</summary>
+
+<p align="center"><img src="assets/cases/fpso_teg_dehydration.svg" width="518" alt="Connection sketch of fpso_teg_dehydration.hsc exported by HYSYS Companion"></p>
+
+`fpso_teg_dehydration.hsc`
+
+**상황.** FPSO 상부 공정설계 엔지니어가 TEG 탈수 접촉탑(T-100)을 검토해요. 해수 냉각기 오염으로 입구 가스가 30 °C에서 38~40 °C까지 오르는 날이 있고, 운영팀은 재생기 연료가스를 줄이려고 TEG 순환량을 20~30 % 줄이자고 해요. 설계 기준은 건조 가스 수분 84 ppmv(약 4 lb/MMSCF) 이하이고, 이번에는 접촉탑만 봐요(재생기는 범위 밖).
+
+**케이스.** 습가스(Gas, 5,000 kPa)가 탑 하부로, 린 TEG(LeanOil)가 상부로 들어가고, 건조 가스(OffGas)와 리치 TEG(RichOil)가 나와요. 설계 케이스에서 처리량은 5,000 kgmole/h(약 100.2 MMSCFD), 입구 가스 30.0 °C, 습가스 수분 1,000 ppmv예요. 린 TEG는 40.0 kgmole/h, 40.0 °C(TEG 0.9223, H2O 0.0777 몰분율)이고, 설계 건조 가스 수분은 65.6 ppmv예요.
+
+**에이전트가 한 일.** 도구를 23번 호출했어요(거절된 호출 포함): 읽기(`status`, `case_overview`, `case_item` 2회, `problems`, `studies_catalog`), 동적 해석 준비 상태 확인(`dynamics_readiness` 1회, 확인만 하고 실행은 하지 않음), 변경안(`change_request_create` 2회, `change_request_trial` 1회), 스터디(`study_from_words` 2회, `study_create_and_start` 2회, `study_get` 5회), 내보내기(`export_streams` 2회, `export_study` 2회). `change_request_trial`은 미리보기만 돌려줘서 25 % 감소안의 수분 값은 스터디로 구했어요.
+- 시험 스터디: 감시 항목 확인용 2회, 2회 모두 수렴.
+- 본 스터디: 입구 가스 온도 30·35·38·40 °C × 린 TEG 28·30·32·36·40 kgmole/h(설계의 70~100 %) 매트릭스, 기준 포함 21회, 21회 모두 수렴.
+- 동적 해석 준비 상태: 도구 판정은 "준비 불가"예요(탑 설비를 아직 지원하지 않음).
+- 내보낸 파일: 스트림 표(xlsx), 스터디 결과(xlsx, csv).
+- 열린 케이스는 바뀌지 않았고 적용 요청도 없었어요.
+
+**결과.** 건조 가스(OffGas) 수분, ppmv(= H2O 몰분율 x 10^6). 별표(*)는 기준 84 ppmv를 넘은 값이에요.
+
+| 입구 가스 온도 | 28 kgmole/h (70 %) | 30 (75 %) | 32 (80 %) | 36 (90 %) | 40 (100 %, 설계) |
+|---|---|---|---|---|---|
+| 30 °C | 65.1 | 65.2 | 65.2 | 65.4 | 65.6 |
+| 35 °C | 86.1* | 86.2* | 86.2* | 86.3* | 86.4* |
+| 38 °C | 101.4* | 101.4* | 101.4* | 101.4* | 101.5* |
+| 40 °C | 112.8* | 112.8* | 112.8* | 112.8* | 112.7* |
+
+TEG 25 % 감소안(40 → 30 kgmole/h, 입구 30 °C): 건조 가스 수분 65.6 → 65.2 ppmv, 리치 TEG 유량 46.06 → 35.72 kgmole/h.
+
+**해석.** 수분 기준을 좌우하는 변수는 TEG 순환량이 아니라 입구 가스 온도예요. 30 °C에서는 모든 순환량이 기준 이내이고, 35 °C부터는 모든 순환량이 기준을 넘어요. 경계는 30~35 °C 사이에 있어요. 같은 온도에서 순환량 70~100 % 사이의 차이는 0.5 ppmv 이내라서, 25 % 감소는 입구 30 °C에서만 모델상 기준을 지키고, 38~40 °C인 날에는 순환량을 되돌려도 해결되지 않아요. 메모는 입구 온도를 30 °C 부근으로 유지하는 일을 우선하고, 순환량 감소는 입구 30 °C에서만 단계적으로 시험하라고 권고했어요. 한계도 분명해요. 모든 계산이 습가스 수분을 1,000 ppmv로 고정했고(실제로는 온도가 오르면 포화 수분이 늘어요), 도구가 T-100의 단수와 사양을 읽지 못했어요.
+
+</details>
+
+<details>
+<summary><b>5. FPSO 수반가스 압축</b> · 수반가스량이 늘면 압축기 구동기와 냉각기 한계 안에서 돌 수 있나?</summary>
+
+<p align="center"><img src="assets/cases/fpso_gas_compression.svg" width="880" alt="Connection sketch of fpso_gas_compression.hsc exported by HYSYS Companion"></p>
+
+`fpso_gas_compression.hsc`
+
+**상황.** FPSO 상부 공정 엔지니어가 수반가스 압축 계통을 검토해요. 우기에 해수 온도가 올라 냉각기 출구가 설계 35 °C를 못 지키고 40~45 °C까지 올라가고, 가스가 무거워져 압축기 부하가 커졌다는 의심도 있어요. 냉각기 출구 40 °C 변경안과, 냉각기 출구 30~45 °C × 수반가스 유량 80~110 % 스터디를 요청했어요.
+
+**케이스.** 1단 분리기 수반가스(900 kPa) → 흡입 스크러버 V-100 → 1단 압축기 K-100 → 중간냉각기 E-100 → V-101 → 2단 압축기 K-101 → 후냉각기 E-101 → V-102 → 수출가스 구성이고, V-101·V-102 응축액은 합쳐서(MIX-101) 감압(VLV-100) 후 흡입 측으로 돌아가는 재순환(RCY-1)이 있어요. 설계 조건은 냉각기 출구 35 °C, 수반가스 3,000 kgmole/h예요. 설비 자료: K-100, K-101 구동기 각 4,500 kW, E-100, E-101 정격 각 9,000 kW.
+
+**에이전트가 한 일.** 도구를 23번 호출했어요(거절된 호출 포함): 읽기(`status`, `case_overview`, `problems`, `studies_catalog`), 변경안(`change_request_create`, `change_request_trial` 각 1회), 스터디(`study_from_words` 3회, `study_create_and_start` 3회, `study_get` 6회), 내보내기(`export_streams` 2회, `export_report` 2회, `export_study` 1회).
+- 스터디 1: 수반가스 유량 2,400~3,300 kgmole/h(설계의 80~110 %), 냉각기 출구 35 °C 고정, 기준 포함 8회, 8회 모두 수렴.
+- 스터디 2: 냉각기 열부하를 직접 넣어 보는 탐색, 1회, 쓰기 오류로 실패.
+- 냉각기 출구 온도는 변경안 도구는 받아들였지만 스터디에서는 바꿀 수 없다고 거절돼서, 40 °C 변경안과 30~45 °C 축은 계산하지 못했어요. `change_request_trial`도 미리보기만 돌려줬어요.
+- 내보낸 파일: 스트림 표(xlsx), 유량 스터디 결과(xlsx), 케이스 보고서(html). 도구 문제 8건은 메모에 적었어요.
+- 열린 케이스는 바뀌지 않았고 적용 요청도 없었어요.
+
+**결과.** 냉각기 출구 35 °C 고정, 사본 스터디예요. 괄호는 구동기 4,500 kW, 냉각기 정격 9,000 kW 대비 비율이에요. 굵게 표시한 값이 한계를 넘은 값이에요.
+
+| 수반가스 (kgmole/h, 설계 대비) | K-100 (kW) | K-101 (kW) | E-101 (kW) | 수출가스 (kg/h) | 재순환 (kg/h) |
+|---|---|---|---|---|---|
+| 2,400 (80 %) | 3,322 (73.8 %) | 2,950 (65.6 %) | 6,646 (73.8 %) | 57,709 | 32,749 |
+| 2,550 (85 %) | 3,530 (78.4 %) | 3,135 (69.7 %) | 7,062 (78.5 %) | 61,322 | 34,786 |
+| 2,700 (90 %) | 3,737 (83.0 %) | 3,319 (73.7 %) | 7,476 (83.1 %) | 64,917 | 36,853 |
+| 2,850 (95 %) | 3,944 (87.6 %) | 3,502 (77.8 %) | 7,889 (87.7 %) | 68,509 | 38,923 |
+| 3,000 (100 %) | 4,153 (92.3 %) | 3,689 (82.0 %) | 8,311 (92.3 %) | 72,159 | 40,904 |
+| 3,150 (105 %) | 4,362 (96.9 %) | 3,875 (86.1 %) | 8,731 (97.0 %) | 75,802 | 42,890 |
+| 3,300 (110 %) | **4,569 (101.5 %)** | 4,059 (90.2 %) | **9,144 (101.6 %)** | 79,392 | 44,961 |
+
+**해석.** 냉각 조건이 설계(35 °C)일 때는 설계의 105 %까지 두 구동기와 두 냉각기가 모두 한계 안이고, 110 %에서는 K-100과 E-101이 함께 한계를 넘어요. 보간하면 두 한계 모두 설계의 약 108 %(약 3,250 kgmole/h) 근처에서 걸려요(참고용 보간값). 설계 조건에서도 K-100과 E-101의 여유가 약 8 %뿐이라, 우기에 냉각기 출구가 40~45 °C로 오르면 설계 유량에서도 한계에 닿을 수 있어요. 메모는 고온기 처리량을 당분간 설계의 105 % 이하로 운영하고, 재순환이 K-100 부하의 약 3분의 1을 차지하므로 V-102 고압 응축액을 1단 흡입으로 돌리지 않고 별도 처리하는 방안을 사본에서 검토하라고 권고했어요. 가장 큰 한계는 냉각기 출구 온도를 바꾸는 계산을 못 해서 우기 조건의 운전 가능 범위를 정할 수 없다는 점이고, 압축기 효율과 최근 가스 분석값도 필요해요.
+
+</details>
+
+<details>
+<summary><b>6. FPSO 탄화수소 이슬점 제어</b> · 하절기 칠러 가용 열부하 1,400 kW 안에서 칠러 출구 온도를 어디까지 올려야 하나?</summary>
+
+<p align="center"><img src="assets/cases/fpso_dewpoint_control.svg" width="880" alt="Connection sketch of fpso_dewpoint_control.hsc exported by HYSYS Companion"></p>
+
+`fpso_dewpoint_control.hsc`
+
+**상황.** FPSO 가스 처리 엔지니어가 수출가스 탄화수소 노점 조절(HCDP) 계통을 검토해요. 판매가스 계약은 수송 압력에서 탄화수소 노점 0 °C 이하예요. 칠러 출구 온도가 낮을수록 노점은 안전하지만 프로판 냉동 압축기 동력이 늘어요. 하절기에는 칠러 가용 열부하가 1,400 kW로 제한되고, 수반가스 유량이 설계(2,800 kgmole/h)보다 10 % 늘 수 있다는 예측이 있어요. 칠러 출구를 -10 °C로 올리는 변경안과, 칠러 출구 -20~-5 °C × 유량 90~110 % 스터디를 요청했어요.
+
+**케이스.** 압축된 수반가스(7,000 kPa, 35 °C) → 가스-가스 교환기 냉측(E-300) → 프로판 칠러(E-301, 출구 -15 °C) → 저온 분리기(LTS, V-300). LTS 가스는 온측 교환기(E-302)에서 28 °C로 데워져 판매가스로 나가고, LTS 응축액(NGL)은 VLV-300으로 2,000 kPa까지 감압해 V-301에서 플래시해요. 설계 유량 2,800 kgmole/h에서 E-301 열부하는 1,569.8 kW, 판매가스는 2,176.8 kgmole/h(43.62 MMSCFD), NGL 제품은 14,310 kg/h(25.69 m³/h)예요. 설비 자료: E-301 정격 1,800 kW(하절기 가용 1,400 kW), 냉동 사이클 COP는 -15 °C에서 2.4, -5 °C에서 3.1로 가정, NGL 펌프 설계 20 m³/h.
+
+**에이전트가 한 일.** 도구를 29번 호출했어요(거절된 호출 포함): 읽기(`status` 2회, `case_overview`, `problems`, `case_item`, `studies_catalog`), 변경안(`change_request_create`, `change_request_trial` 각 1회), 스터디(`study_from_words` 2회, `study_create_and_start` 2회, `study_get` 10회), 내보내기(`export_streams` 3회, `export_report` 2회, `export_study` 2회). `change_request_trial`은 미리보기만 돌려줘서(`solved: false`) 도구 안내대로 변경안을 스터디로 돌렸어요.
+- 스터디 1: -10 °C 변경안 시험, 기준 포함 2회, 2회 모두 수렴.
+- 스터디 2: 칠러 출구 -20, -17.5, -15, -12.5, -10, -7.5, -5 °C × 수반가스 2,520~3,080 kgmole/h(설계의 90~110 %) 매트릭스, 기준 포함 36회, 36회 모두 수렴.
+- 내보낸 파일: 스트림 표(xlsx), 두 스터디 결과(xlsx), 케이스 보고서(html).
+- 열린 케이스는 바뀌지 않았고 적용 요청도 없었어요.
+
+**결과.** 설계 유량에서 칠러 출구 -15 → -10 °C 변경안이에요. -10 °C의 COP는 자료에 없어서 2.4와 3.1을 양끝으로 둔 범위로 적었어요.
+
+| 항목 | -15 °C (현재) | -10 °C (변경안) | 변화 |
+|---|---|---|---|
+| E-301 칠러 열부하 | 1,569.8 kW | 1,169.8 kW | -400.0 kW (-25.5 %) |
+| 압축기 동력 (COP 환산) | 654 kW (COP 2.4) | 377~487 kW (COP 3.1~2.4) | 감소 |
+| E-302 온측 열부하 | 1,545.8 kW | 1,450.9 kW | -94.9 kW |
+| 판매가스 유량 | 2,176.8 kgmole/h (43.62 MMSCFD) | 2,286.5 kgmole/h (45.82 MMSCFD) | +109.7 kgmole/h (+5.0 %) |
+| 판매가스 nC4 몰분율 | 0.0095 | 0.0114 | 무거워짐 |
+| LTS 응축액 | 623.2 kgmole/h | 513.5 kgmole/h | -109.7 kgmole/h |
+| NGL 제품 | 14,310 kg/h (25.69 m³/h) | 12,240 kg/h (22.04 m³/h) | -2,070 kg/h (-14.5 %) |
+| NGL 제품 온도 | -40.9 °C | -34.9 °C | +6.0 °C |
+
+스터디(모델 E-301 기준)에서 하절기 1,400 kW를 지키는 가장 낮은 칠러 출구 온도는 설계 유량(100 %)에서 약 -12.9 °C(격자점 사이 선형 보간)예요.
+
+**해석.** 케이스 값 그대로 보면 -15 °C 설정은 하절기에 설계 유량을 처리할 수 없고(유량 90 %에서도 1,413 kW), -10 °C는 110 % 유량(1,287 kW)까지 한계 안이에요. 그런데 가스-가스 교환기 열수지가 맞지 않아요. 냉측 E-300은 1,833.2 kW를 빼는데 온측 E-302는 1,545.8 kW만 받아서 287.4 kW가 어긋나요. 메모는 E-300 + E-301 - E-302로 보정하면 설계 유량에서 -10 °C도 1,552 kW로 하절기 한계를 넘고, 하절기 한계를 지키려면 약 -7 °C까지 올려야 한다고 계산했어요. 두 판단의 차이가 커서, 교환기를 한 장치로 묶어 다시 푸는 것이 먼저예요. 노점은 이 케이스로 직접 확인할 수 없어요. 노점·상평형도 결과가 없고, 원료 조성이 부탄에서 끝나며(C5+ 없음), 계약 수송 압력 값도 주어지지 않았어요. 칠러 온도를 올리면 판매가스가 무거워지고 노점 여유가 줄어요. 노점 확인에는 확장 GC 분석, 수송 압력, 크리콘덴썸 계산, HCDP 분석기 실측값이 필요해요.
+
+</details>
+
+<details>
+<summary><b>7. 예열기 우회 시 연료가스 조절</b> · 예열기 E-400을 우회해 예열 없이 가스터빈 연료가스를 공급할 수 있나?</summary>
+
+<p align="center"><img src="assets/cases/fpso_fuel_gas_conditioning.svg" width="880" alt="Connection sketch of fpso_fuel_gas_conditioning.hsc exported by HYSYS Companion"></p>
+
+`fpso_fuel_gas_conditioning.hsc`
+
+**상황.** FPSO 유틸리티·발전 계통 엔지니어가 온수 계통 정비 때문에 연료가스 예열기(E-400)를 며칠 우회해야 해요. 가스터빈 제작사는 연료가스가 탄화수소 노점보다 28 °C 이상 과열돼야 하고 연료 노즐 앞에 액체가 생기면 안 된다고 요구해요. 정비 기간에는 겨울 해수 때문에 원료가스 온도가 25 °C까지 내려갈 수 있어요. 예열 없음 변경안, 원료가스 온도 25~35 °C × 연료 900~1,200 kgmole/h 스터디, 필요한 과열기 출구 온도를 요청했어요.
+
+**케이스.** 노점 조절 전 고압 가스(7,000 kPa, 35 °C, 1,100 kgmole/h)를 온수 예열기 E-400(출구 70 °C) → 압력조절밸브 PCV-400(2,800 kPa) → 연료가스 KO 드럼 V-400 → 전기 과열기 E-401(출구 60 °C) → 가스터빈 3기로 보내요. 현재 PCV-400 출구는 47.8 °C(기상분율 1.0), V-400 액량 0 kg/h, E-401 열부하 196.0 kW예요. 설비 자료: E-401 정격 450 kW(출구 최대 90 °C), V-400 액 처리 용량 300 kg/h, 터빈 연료 요구량 합계 약 1,100 kgmole/h(900~1,200).
+
+**에이전트가 한 일.** 도구를 50번 호출했어요(거절된 호출 포함): 읽기(`status`, `case_overview`, `problems`, `studies_catalog`, `case_item`), 변경안(`change_request_create`, `change_request_trial` 각 1회), 스터디(`study_create_and_start` 3회, `study_get` 33회), 내보내기(`export_streams` 2회, `export_report` 2회, `export_study` 3회). `change_request_trial`은 미리보기만 돌려줘서(`solved: false`) 수치는 스터디로 구했어요.
+- 스터디 1: 예열 없음 변경 확인(E-400 출구 35 °C), 기준 포함 2회, 2회 모두 수렴.
+- 스터디 2: 예열 없음, E-401 출구 60 °C에서 원료가스 25·28·31·35 °C × 연료 900·1,000·1,100·1,200 kgmole/h, 16회, 16회 모두 수렴.
+- 스터디 3: E-401 출구를 노점(KO 드럼 가스 온도)에 28 °C를 더해 올림한 값으로 두고 다시 계산, 12회, 12회 모두 수렴.
+- 내보낸 파일: 스트림 표(xlsx), 스터디 결과 3건(xlsx), 케이스 보고서(html).
+- 열린 케이스는 바뀌지 않았고 적용 요청도 없었어요. 변경 요청(cr-bf2700aa)은 시험만 한 상태로 남아 있어요.
+
+**결과.** 예열 없음 시험(E-400 출구 = 35 °C, 1,100 kgmole/h, E-401 출구 60 °C 유지)이에요.
+
+| 항목 | 현재 (예열 70 °C) | 예열 없음 (35 °C) | 한계 |
+|---|---|---|---|
+| PCV-400 출구 온도 | 47.8 °C | 8.5 °C (기상분율 0.986) | - |
+| V-400 액량 | 0 kg/h | 688 kg/h (15.2 kgmole/h) | 300 kg/h |
+| 가스터빈행 가스량 | 1,100 kgmole/h | 1,084.8 kgmole/h | - |
+| E-401 열부하 | 196.0 kW | 791.8 kW | 450 kW |
+| E-400 열부하 | 679.4 kW | 5.9 kW | - |
+
+운전 범위 스터디(16개 조합)에서 KO 드럼 액량은 최소 563 kg/h(원료가스 35 °C, 900 kgmole/h)에서 최대 2,330 kg/h(25 °C, 1,200 kgmole/h)였고, 60 °C 출구 기준 E-401 열부하는 648~905 kW로 모든 조합이 정격 450 kW를 넘었어요. 출구를 노점 + 28 °C(31~37 °C)로 낮추면 E-401 열부하는 1,100 kgmole/h 이하에서 최대 438.3 kW로 정격 안에 들어요.
+
+**해석.** KO 드럼이 결정 요인이에요. 검토한 원료가스 온도 25~35 °C와 연료 900~1,200 kgmole/h의 모든 조합에서 액량이 처리 용량 300 kg/h를 넘어 고액위 트립 위험이 있어서, 예열 없이 운전할 수 있는 범위를 이 스터디 안에서 찾지 못했어요. 과열기는 설정을 노점 + 28 °C로 낮추면 1,100 kgmole/h 이하에서 정격 안이지만, 그래도 KO 드럼 액 처리 대책이 따로 있어야 해요. 그래서 메모는 E-400 단순 우회는 권하지 않고, 정비 기간에 쓸 대체 열원(임시 가열 등)을 먼저 검토하라고 했어요. 한계도 있어요. 도구가 노점 물성을 주지 않아 KO 가스 온도로 노점을 대신했고, 모델 조성에 C5+와 물이 없으며, 우회를 E-400 출구 35 °C로 모델링해서 50 kPa 압력강하가 남아요.
+
+</details>
+
+<details>
+<summary><b>8. 겨울철 CCS CO2 압축</b> · 겨울에 E-503 출구가 20 °C까지 내려가도 액체 CO2 없이 압축기 한계 안에서 운전되나?</summary>
+
+<p align="center"><img src="assets/cases/ccs_co2_compression.svg" width="880" alt="Connection sketch of ccs_co2_compression.hsc exported by HYSYS Companion"></p>
+
+`ccs_co2_compression.hsc`
+
+**상황.** CCS 프로젝트 공정 엔지니어가 포집 CO2를 해저 저장소 파이프라인으로 보내는 4단 압축 계통의 겨울 운전을 검토해요. 겨울 해수가 8 °C까지 내려가면 온도 제어 밸브가 놓칠 때 E-503 출구가 15~20 °C까지 떨어질 수 있어요. 4단 흡입(약 4,700 kPa)은 CO2 임계점 근처라 너무 차가우면 V-503에 액체 CO2가 생겨 K-504 흡입에 액이 들어갈 수 있어요. E-503 출구를 20 °C로 낮춘 변경안과, E-503 출구 15~35 °C × CO2 100~140 t/h 스터디를 요청했어요.
+
+**케이스.** 포집 CO2(150 kPa, 40 °C, 125 t/h, CO2 95.5 %에 N2·메탄·에탄 불순물)를 K-501~K-504로 4단 압축하고, 단마다 해수 냉각기(E-501~E-504)와 KO 드럼(V-501~V-503)을 거쳐 15,000 kPa 밀도상(dense phase)으로 보내요. 설계 조건은 E-503 출구 30 °C이고, 4단 흡입은 4,720 kPa, 30.0 °C예요. 설비 조건: 각 단 흡입 가스는 이슬점보다 10 °C 이상 과열, V-503은 액체 CO2 처리 설계 없음, K-504 전동기 3,000 kW, 4단 합계 전력 한계 14,000 kW.
+
+**에이전트가 한 일.** 도구를 59번 호출했어요(거절된 호출 포함): 읽기(`status`, `case_overview`, `problems`, `studies_catalog`), 변경안(`change_request_create`, `change_request_trial` 각 1회), 스터디(`study_from_words` 1회, `study_create_and_start` 2회, `study_get` 44회), 내보내기(`export_streams` 2회, `export_report` 2회, `export_study` 2회).
+- 변경 시험: `change_request_trial` 안에서 사본 계산 1회가 수렴했어요(온도·열부하·동력만 보여 줘서 같은 조건을 스터디로 다시 확인).
+- 스터디 1: E-503 출구 20 °C 확인(125 t/h), 기준 포함 2회, 2회 모두 수렴.
+- 스터디 2: E-503 출구 15·20·25·30·35 °C × CO2 100·110·120·130·140 t/h, 기준 포함 26회, 26회 모두 수렴(run당 약 80초, 전체 약 38분).
+- 내보낸 파일: 스트림 표(xlsx), 스터디 결과 2건(xlsx), 케이스 보고서(html).
+- 열린 케이스는 바뀌지 않았고 적용 요청도 없었어요.
+
+**결과.** E-503 출구 20 °C 변경 시험(125 t/h, 사본)이에요.
+
+| 항목 | 30 °C (현재) | 20 °C (겨울) | 변화 |
+|---|---|---|---|
+| V-503 액량 | 0 kg/h | 0 kg/h | 없음 |
+| 4단 흡입 온도 / 밀도 | 30 °C / 110.97 kg/m³ | 20 °C / 122.41 kg/m³ | 밀도 +10.3 % |
+| 4단 흡입 이슬점 여유 | 20.52 °C | 10.52 °C | 요구 10 °C보다 0.52 °C 높음 |
+| K-504 동력 | 2,582.6 kW | 2,362.7 kW | -219.9 kW |
+| 4단 합계 동력 | 12,922.7 kW | 12,702.9 kW | -219.9 kW |
+| E-503 / E-504 열부하 | 4,797.5 / 8,010.1 kW | 5,317.5 / 7,270.3 kW | E-503 +520 kW |
+| 4단 토출 온도 | 140.2 °C | 126.3 °C | -13.9 °C |
+
+스터디 결과, 이슬점 여유 10 °C 이상, K-504 3,000 kW 이하, 합계 14,000 kW 이하, V-503 액량 0을 모두 만족하는 범위는 E-503 출구 20~35 °C, CO2 유량 100~130 t/h였어요(격자 5 °C, 10 t/h 기준). 4단 흡입 이슬점은 9.48 °C로 유량·온도와 관계없이 같았고, V-503 액량은 26회 모두 0 kg/h였어요.
+
+**해석.** 모델상 액체 CO2는 4단 흡입 이슬점 9.48 °C 이하에서 생기지만, 실제 하한은 제작사의 "이슬점보다 10 °C 이상 과열" 요구가 정해요. 그래서 계산 하한은 19.48 °C이고, 20 °C 운전은 여유가 0.52 °C뿐이에요. 해수 8 °C에서 TCV가 놓쳐 15~20 °C로 떨어지는 상황은 요구치를 어기는 운전이에요. 동력은 출구 온도를 낮출수록 줄지만(125 t/h에서 10 °C당 약 220 kW), 겨울철 동력 제약을 정하는 것은 온도가 아니라 유량이에요. 140 t/h에서는 모든 온도에서 합계 한계를 넘어요. 메모는 동절기 설정값 25 °C(이슬점 여유 15.5 °C), 저온 경보·인터록 20 °C 이상, CO2 유량 130 t/h 이하를 권고했어요. 한계도 있어요. 조성에 물이 없어서 V-501~V-503의 물 분리와 수화물은 이 모델로 판단할 수 없고, 물성 패키지가 보고되지 않았으며, 압축기는 단열효율 78 % 고정이고 성능곡선이 없어서 서지 여유는 반영되지 않았어요.
+
+</details>
+
+<details>
+<summary><b>9. FSRU 재기화: 야간 저송출과 STS</b> · 송출을 줄이고 BOG가 늘어도 재응축기 벤트 없이 운전되나?</summary>
+
+<p align="center"><img src="assets/cases/fsru_regas_recondenser.svg" width="880" alt="Connection sketch of fsru_regas_recondenser.hsc exported by HYSYS Companion"></p>
+
+`fsru_regas_recondenser.hsc`
+
+**상황.** FSRU 운전 엔지니어가 야간에 송출량을 100 t/h까지 낮춰야 하고, 화물 이송(STS) 중에는 BOG가 12 t/h까지 늘어요. 송출이 적고 BOG가 많으면 재응축기에서 BOG가 다 녹지 않고 V-601 벤트로 플레어에 갈 수 있는데, 상시 플레어링은 허용되지 않아요. 대책 후보는 재응축기 압력을 800 → 1,000 kPa로 올리는 것이에요. 변경안 시험, 송출량 × BOG 스터디, 압력 비교, 메모를 요청했고 적용 요청은 내지 말라고 했어요.
+
+**케이스.** 화물창 LNG 400 t/h(120 kPa, -161.2 °C) → 부스터 펌프 P-601 → 800 kPa. 화물창 BOG 9 t/h(120 kPa, -130 °C, N₂ 14 mol%) → 압축기 K-601 → 800 kPa. 둘을 재응축기(MIX-601 + V-601)에서 섞은 뒤 고압 펌프 P-602로 9,500 kPa, 해수 기화기 E-601에서 5 °C로 송출해요. 기준값: 송출 409 t/h, 벤트 0 kg/h, P-601 238.4 kW, P-602 2,956.1 kW, K-601 557.2 kW, E-601 75,946.5 kW. 설비 정격: P-601 400 kW, P-602 3,500 kW, K-601 700 kW, E-601 90 MW.
+
+**에이전트가 한 일.** 상태·구성 읽기(`status`, `case_overview`, `problems`, `case_item` 2회, `studies_catalog`), 변경안 작성과 사본 풀이(`change_request_create`, `change_request_trial` 1회, 벤트·펌프 동력을 `watch`로 지정), 스터디 2건(`study_create_and_start`), 내보내기(스트림 표, 스터디 결과 2건, HTML 보고서). 스터디는 에이전트가 같은 세션에서 `study_get`으로 끝까지 기다렸어요.
+- 변경안: 화물창 LNG 400 → 150 t/h, 사본에서 풀어 수렴.
+- 스터디 1: 재응축기 800 kPa, LNG 100~450 t/h(50 t/h 간격) × BOG 6~12 t/h, 32회 모두 수렴.
+- 스터디 2: 재응축기 1,000 kPa, 같은 격자, 32회 모두 수렴.
+- 열린 케이스는 바뀌지 않았고 적용 요청도 없었어요.
+
+**결과.**
+
+| BOG (t/h) | 벤트 0인 최소 송출량 (800 / 1,000 kPa) | K-601 동력 (kW, 800 / 1,000 kPa) | 100 t/h에서 재응축기 입구 온도 (°C, 800 / 1,000) |
+|---|---|---|---|
+| 6 | 106 / 106 t/h | 371.5 / 428.0 | -148.3 / -147.6 |
+| 8 | 108 / 108 t/h | 495.3 / 570.6 | -144.6 / -143.7 |
+| 10 | 110 / 110 t/h | 619.1 / 713.3 | -141.0 / -140.0 |
+| 12 | 112 / 112 t/h | 742.9 / 855.9 | -137.6 / -136.5 |
+
+야간 변경안(LNG 150 t/h): 벤트 0, 송출 159 t/h, P-601 89.4 kW, P-602 1,178.7 kW, E-601 28,324.2 kW.
+
+**해석.** 모델에서는 64회 모두 벤트가 0이라 최소 송출량이 스터디 하한(LNG 100 t/h)에 걸렸어요. 그래서 1,000 kPa의 효과는 이 범위에서 판별되지 않았어요. 오히려 실제 제약은 압축기예요. BOG 12 t/h에서 K-601이 742.9 kW로 정격 700 kW를 넘고, 1,000 kPa에서는 10 t/h부터 넘어요(713.3 kW). 메모는 재응축기를 800 kPa로 유지하고, 현장 벤트 사례로 모델을 보정한 뒤 다시 평가하라고 권했어요. 한계: V-601이 단열 평형 플래시라 접촉 효율과 열유입이 빠져 있고, 펌프·압축기 효율이 유량과 무관하게 고정이에요.
+
+</details>
+
 ## 설치와 업데이트
 
 1. [릴리스 페이지](https://github.com/wjgoarxiv/hysys-companion-releases/releases/latest)에서 `HYSYSCompanion_Native_Setup_<버전>.exe` 를 받아요.
@@ -270,7 +590,7 @@ HYSYS가 꺼져 있으면 앱에서 바로 켤 수 있어요. 켜지면 자동�
 
 # English
 
-[Download](#download) · [Intro and tutorial](#intro-and-tutorial) · [Features](#features) · [Install and update](#install-and-update) · [Requirements](#requirements) · [FAQ](#faq)
+[Download](#download) · [Intro and tutorial](#intro-and-tutorial) · [Features](#features) · [Case studies](#case-studies) · [Install and update](#install-and-update) · [Requirements](#requirements) · [FAQ](#faq)
 
 HYSYS Companion is a Windows desktop app that works beside Aspen HYSYS. Start a new case from words or a PFD picture, ask questions about the case you have open, and change it by describing the change. The app shows what will change first and applies it to HYSYS only after you approve.
 
@@ -438,6 +758,326 @@ Describe the process, or upload a PFD picture (PNG, JPEG or PDF), and the app sh
 - The app manages only the HYSYS it launched. A HYSYS you started yourself is left alone and the app only tells you.
 - If HYSYS shows a confirmation window, the app waits and does not click it. The window text appears on the progress card. One exception: the app answers "No" when HYSYS asks whether to activate the app's own background check copy.
 - Diagnostics can be saved from Settings. Keys are removed before saving; file paths stay.
+
+## Case studies
+
+The nine cases below are demonstration cases built for testing; the numbers come from HYSYS solves, not plant data. In each one an AI agent (Claude Code) used only the tools of the HYSYS Companion [plugin](https://github.com/wjgoarxiv/hysys-companion-plugin) to read the open case, try a change on a copy, run studies on copies and write a meeting memo. A person gave only the opening question. In all nine the open case was never changed and no apply request was made. Each picture is the connection sketch the app's `export_report` draws from the case's connections (not the HYSYS screen layout). The limits the memos found, and conditions that could not be computed, are kept as they were. Cases 1 to 7 ran on engines before v0.10.52, where `change_request_trial` only previewed values; it now solves the change on a copy (cases 8 and 9).
+
+| # | Case | Operating question | Studies / runs | Headline result |
+|---|---|---|---|---|
+| 1 | `lng_bunkering_demo.hsc` | What happens to BOG compressor power and cooler duty when the receiving tank pressure rises? | 2 studies / 7 runs (7 converged) | BOG pressure 101.3 to 200.0 kPa: K-100 power 188.1 to 109.3 kW, E-100 duty 338.8 to 258.9 kW. BOG flow is a fixed input, so this is not enough to say the current spec is sufficient |
+| 2 | `lng_terminal_pts_bunkering.hsc` | Can BOG compressor K-101 handle a bunkering rate raised from 1,500 to 2,000 m³/h? | 2 result studies / 19 runs (16 converged, 3 failed) | With normal jetty-line heat ingress (95 kW), 2,000 m³/h gives K-101 suction 7,200 kg/h (90 % of the 8,000 kg/h rating). At 10x ingress (950 kW) it reaches 8,543 kg/h, over the rating |
+| 3 | `megi_fgss.hsc` | Do the HP vaporizer and HP pump stay within rating across load when ME-GI fuel gas goes from 45 to 55 °C? | 2 studies / 11 runs (6 converged, 5 failed) | At 45 °C, 100% MCR, E-201 duty is 1,437.39 kW (89.8 % of the 1,600 kW rating). The 55 °C case could not be computed, so that judgement is open |
+| 4 | `fpso_teg_dehydration.hsc` | With hot inlet gas and a lower TEG circulation rate, does dry gas still meet 84 ppmv water? | 2 studies / 23 runs (23 converged) | At 30 °C inlet every rate meets the limit (65.1 to 65.6 ppmv); from 35 °C every rate exceeds it (86.1 to 86.4 ppmv). A 25 % rate cut moves 65.6 to 65.2 ppmv |
+| 5 | `fpso_gas_compression.hsc` | Can the plant take more associated gas within driver (4,500 kW each) and cooler (9,000 kW each) limits? | 2 studies / 9 runs (8 converged, 1 failed) | At 35 °C cooler outlet everything is within limits up to 105 % of design; at 110 % K-100 (4,569 kW) and E-101 (9,144 kW) exceed theirs. Cooler outlets of 40 °C and above could not be computed |
+| 6 | `fpso_dewpoint_control.hsc` | Within the 1,400 kW summer chiller capacity, how far must the chiller outlet temperature rise? | 2 studies / 38 runs (38 converged) | The current -15 °C needs 1,569.8 kW at design flow, over the limit. At -10 °C it needs 1,169.8 kW, but the gas-gas exchanger heat balance is off by 287.4 kW and the corrected view differs |
+| 7 | `fpso_fuel_gas_conditioning.hsc` | Can the gas turbines run on fuel gas with the preheater E-400 bypassed? | 3 studies / 30 runs (30 converged) | Without preheat the KO drum liquid is 688 kg/h (limit 300 kg/h). All 16 combinations studied exceed the limit (563 to 2,330 kg/h) |
+| 8 | `ccs_co2_compression.hsc` | In winter, is it safe if the E-503 outlet falls to 20 °C (no liquid CO2, compressor limits)? | 2 studies plus 1 copy run inside the change trial / 29 runs (29 converged) | At E-503 outlet 20 °C: V-503 liquid 0, dew-point margin 10.52 °C (requirement 10 °C). Feasible range is E-503 outlet 20 to 35 °C and CO2 100 to 130 t/h. Recommended setpoint 25 °C |
+| 9 | `fsru_regas_recondenser.hsc` | Can the FSRU run at 100 t/h night send-out and 12 t/h BOG during STS without venting, and does 1,000 kPa in the recondenser help? | 2 studies plus 1 copy run inside the change trial / 65 runs (65 converged) | Zero vent in all 64 study runs. The real limit is K-601 at 742.9 kW with 12 t/h BOG (700 kW rating); at 1,000 kPa it is over from 10 t/h, so keep 800 kPa |
+
+<details>
+<summary><b>1. LNG bunkering vessel: tank pressure and the BOG system</b> · What happens to BOG compressor power and cooler duty when the receiving tank pressure rises?</summary>
+
+<p align="center"><img src="assets/cases/lng_bunkering_demo.svg" width="720" alt="Connection sketch of lng_bunkering_demo.hsc exported by HYSYS Companion"></p>
+
+`lng_bunkering_demo.hsc`
+
+**Situation.** An engineer doing basic design of a 7,500 m³ LNG bunkering vessel faces an owner technical meeting that afternoon. The owner is expected to say that the receiving vessel's tank pressure may run higher than assumed, and to ask how much BOG compressor power and downstream cooler duty rise and whether the current spec holds. The engineer asked for a change trial on a copy, a pressure sweep, a stream table and a one-page memo, and told the agent not to submit any apply request.
+
+**The case.** Five units: pump P-100, valve VLV-100, flash drum V-100, compressor K-100 and cooler E-100. The BOG base point is 101.325 kPa, 25 °C and 100 kgmole/h (2,955.6 kg/h). K-100 discharges at 600 kPa and 152.4 °C; E-100 outlet is 580 kPa and -40 °C. Base duties are K-100 188.1 kW and E-100 338.8 kW.
+
+**What the agent ran.** 44 HYSYS Companion tool calls, including rejected ones: reading state and structure (`status`, `case_overview`, `problems`, `case_item` x3, `studies_catalog`), drafting and trying the change (`change_request_create` and `change_request_trial`, once each), studies (`study_from_words` x2, `study_create_and_start` x3, `study_get` x27) and exports (`export_streams` x2, `export_study` x1). `change_request_trial` returned only a value preview and did not solve a copy, so the numbers come from copy studies.
+- Study 1: sweep of BOG pressure from 101.325 to 401.325 kPa in 5 steps, 6 runs with the base run, 6 converged.
+- Study 2: check of the 200 kPa change (matrix), 1 run, converged. The 200 kPa value was a test value picked by the agent, not given by the owner.
+- Exports: stream table (xlsx), study results (xlsx).
+- The open case was never changed and no apply request was made.
+
+**Results.** Assumptions: compressor suction pressure equals the receiving tank vapour return pressure, piping losses ignored, BOG flow, temperature and the 600 kPa discharge pressure held fixed.
+
+| BOG pressure (kPa) | K-100 power (kW) | E-100 duty (kW) | K-100 discharge temp. (°C) | BOG flow (kg/h) |
+|---|---|---|---|---|
+| 101.3 (base) | 188.1 | 338.8 | 152.4 | 2,955.6 |
+| 176.3 | 123.3 (-34.5 %) | 273.2 (-19.4 %) | 112.0 | 2,955.6 |
+| 200.0 (proposed) | 109.3 (-41.9 %) | 258.9 (-23.6 %) | 102.8 | 2,955.6 |
+| 251.3 | 84.7 (-55.0 %) | 233.8 (-31.0 %) | 86.4 | 2,955.6 |
+| 326.3 | 57.8 (-69.3 %) | 206.0 (-39.2 %) | 67.8 | 2,955.6 |
+| 401.3 | 37.4 (-80.1 %) | 184.7 (-45.5 %) | 53.2 | 2,955.6 |
+
+**Interpretation.** In this model a higher suction pressure lowers the compression ratio, so power and cooler duty both fall. At 200 kPa power drops by 78.8 kW and duty by 79.9 kW, so the compression heat that disappears comes straight off the cooler load. With the same BOG flow, a higher tank pressure does not set the design of K-100 or E-100. But the BOG flow is a fixed input, the feed composition is a placeholder (C1/C2/C3/N2 at 25 mol% each) and Terminal_LNG enters as a gas rather than a liquid (pump power 809.9 kW, outlet 458 °C), so these results alone cannot show that the current spec is sufficient. The owner's tank pressure range and return flow, the real composition, and the K-100 rating and efficiency are needed for a recalculation.
+
+</details>
+
+<details>
+<summary><b>2. Pipe-to-ship LNG bunkering at 2,000 m³/h</b> · Can BOG compressor K-101 handle a bunkering rate raised from 1,500 to 2,000 m³/h?</summary>
+
+<p align="center"><img src="assets/cases/lng_terminal_pts_bunkering.svg" width="880" alt="Connection sketch of lng_terminal_pts_bunkering.hsc exported by HYSYS Companion"></p>
+
+`lng_terminal_pts_bunkering.hsc`
+
+**Situation.** A process engineer at an LNG import terminal is preparing the first pipe-to-ship (PTS) bunkering next month, for a 15,000 TEU LNG-fuelled container ship with a 12,000 m³ fuel tank. The ship operator wants to raise the rate from 1,500 to 2,000 m³/h to shorten the port stay, and bunkering stops when the fuel tank reaches 50 kPag (about 151 kPa). The engineer asked for K-101 load and ship-side vapour generation in numbers, and for studies to pick out which of rate, tank pressure and jetty-line heat ingress matter.
+
+**The case.** Storage tank, in-tank pump P-101, jetty line heat ingress E-101, ship-side manifold, fuel tank filling (VLV-101, V-101), vapour return (MIX-101, E-102), merge with storage-tank BOG (MIX-102), BOG compressor K-101, then the reliquefier. At the base rate (1,500 m³/h) bunkering is 675,000 kg/h (1,506 m³/h at the ship), ship tank 121 kPa, manifold LNG -161.4 °C. K-101 suction is 6,400 kg/h (storage-tank BOG 4,000 plus ship vapour 2,400) at -135.3 °C, 108 kPa to 900 kPa, 452 kW. Equipment data: K-101 rated 8,000 kg/h (at 108 kPa suction), motor 600 kW. Jetty-line heat ingress is normally about 95 kW but can be several times larger in the first 30 minutes.
+
+**What the agent ran.** 29 tool calls, including rejected ones: reading (`status` x2, `case_overview`, `problems`, `case_item` x3, `studies_catalog`), the change (`change_request_create` and `change_request_trial`, once each), studies (`study_from_words` x2, `study_create_and_start` x4, `study_get` x8, `study_cancel` x1) and exports (`export_streams` x2, `export_study` x2). The change scaled bunkering flow and displaced ship vapour by 4/3 together. `change_request_trial` returned only a preview, so the numbers come from studies.
+- Four studies were started. The first (2 runs, failed because monitors could not be read) and the second (cancelled and re-created) were discarded.
+- Result study A: matrix of bunkering rate x jetty heat ingress x ship tank pressure, 14 runs including the base, 11 converged. The 3 runs that changed tank pressure (141 and 151 kPa) failed on a write error.
+- Result study B: flash-onset check (rate x ingress), 5 runs, all converged.
+- Exports: base stream table (xlsx) and two study result files (xlsx).
+- The open case was never changed and no apply request was made.
+
+**Results.** Displaced ship vapour was scaled in proportion to the bunkering rate.
+
+| Case | Jetty-line heat ingress | Ship flash gas (kg/h) | K-101 suction (kg/h) | K-101 power (kW) | vs. rating (flow / power) |
+|---|---|---|---|---|---|
+| 1,500 m³/h (base) | 95 kW | 0 | 6,400 | 452 | 80 % / 75 % |
+| 1,750 m³/h | 95 kW | 0 | 6,800 | 482 | 85 % / 80 % |
+| 2,000 m³/h (requested) | 95 kW | 0 | 7,200 | 511 | 90 % / 85 % |
+| 2,000 m³/h | 285-665 kW (3-7x) | 0 | 7,200 | 511 | 90 % / 85 % |
+| 2,000 m³/h | 950 kW (10x) | 1,343 | 8,543 | 586 | 107 % / 98 % |
+| 1,500 m³/h | 665 kW (7x) | 704 | 7,104 | 491 | 89 % / 82 % |
+| 1,500 m³/h | 950 kW (10x) | 2,525 | 8,925 | 592 | 112 % / 99 % |
+| 1,000 m³/h | 475 kW (5x) | 671 | 6,271 | 430 | 78 % / 72 % |
+
+**Interpretation.** With normal cooldown (95 kW ingress), 2,000 m³/h stays inside the K-101 rating (flow 90 %, power 85 %, 800 kg/h of margin). At about 7 times normal ingress (665 kW) 2,000 m³/h still showed zero flash, but at 10 times (950 kW) both 1,500 and 2,000 m³/h exceeded the 8,000 kg/h rated flow. For the same ingress a lower rate heats each kilogram more and flashes sooner, so the real ingress in the first 30 minutes decides the answer. The memo proposed accepting 2,000 m³/h conditionally (manifold LNG at or below -160.7 °C, K-101 suction at or below 7,600 kg/h) with a staged ramp-up from 1,000 to 1,500 m³/h. Limits: tank pressure was held at 121 kPa, so how fast pressure rises is outside the calculation, and the K-101 efficiency could not be read, so 511 kW needs machine and motor losses added before it is compared with the 600 kW motor.
+
+</details>
+
+<details>
+<summary><b>3. ME-GI fuel gas supply system (FGSS)</b> · Do the HP vaporizer and HP pump stay within rating across load when ME-GI fuel gas goes from 45 to 55 °C?</summary>
+
+<p align="center"><img src="assets/cases/megi_fgss.svg" width="720" alt="Connection sketch of megi_fgss.hsc exported by HYSYS Companion"></p>
+
+`megi_fgss.hsc`
+
+**Situation.** An engineer owns the fuel gas supply system (FGSS) of a 15,000 TEU LNG-fuelled container ship with an ME-GI main engine. The engine maker asks to raise the fuel gas temperature at the ME-GI inlet from 45 to 55 °C, and the owner wants evidence that the HP pump and vaporizer stay within rating during long low-load (25-50 % MCR) operation. The engineer asked for a trial of the 55 °C change, a load study at 25, 50, 75 and 100 % MCR, a check of the case's version history, and a stream table and HTML report.
+
+**The case.** Fuel tank LNG, LP pump P-201, HP pump P-202 (300 bar), HP vaporizer E-201 (heated by glycol water), then ME-GI; and fuel tank BOG, LP BOG compressor K-201, BOG heater E-202, then the generator engines and GCU. At 100 % MCR the fuel flow is 8,400 kg/h and FG to ME-GI is 45.0 °C at 29,700 kPa. Equipment data: P-202 two units (one spare), motor 300 kW each, minimum stable flow 2,000 kg/h; E-201 rated 1,600 kW; K-201 rated 700 kg/h.
+
+**What the agent ran.** 28 tool calls, including rejected ones: reading (`status`, `case_overview`, `problems`, `versions_list` x2, `case_item` x3, `studies_catalog`), the change (`change_request_create` and `change_request_trial`, once each), studies (`study_from_words` x2, `study_create_and_start` x4, `study_get` x6) and exports (`export_streams` x2, `export_report` x2, `export_study` x1).
+- Study 1: sweep of fuel flow proportional to 25, 50, 75 and 100 % MCR at 45 °C, 5 runs with the base run, all 5 converged.
+- Study 2: probe of E-201 duty to find the 55 °C condition, 6 runs, 1 converged, 5 failed on a write error.
+- For the 55 °C change, `change_request_trial` returned only a preview, and a matrix study was refused because the ME-GI inlet temperature cannot be changed in a study. The 55 °C duty was therefore not computed.
+- Exports: stream table (xlsx), case report (html), load study results (xlsx). Nine tool problems are listed as they happened at the end of the memo.
+- The open case was never changed and no apply request was made.
+
+**Results.** 45 °C basis; copy study with fuel flow scaled in proportion to MCR.
+
+| Load | Fuel flow (kg/h) | P-202 power (kW) (vs. 300 kW motor) | E-201 duty (kW) (vs. 1,600 kW rating) | vs. 2,000 kg/h minimum flow |
+|---|---|---|---|---|
+| 25% MCR | 2,100 | 55.14 (18.4 %) | 359.35 (22.5 %) | +100 kg/h (5 %) |
+| 50% MCR | 4,200 | 110.29 (36.8 %) | 718.70 (44.9 %) | 2.1x |
+| 75% MCR | 6,300 | 165.43 (55.1 %) | 1,078.05 (67.4 %) | 3.15x |
+| 100% MCR | 8,400 | 220.58 (73.5 %) | 1,437.39 (89.8 %) | 4.2x |
+| 100% MCR, 55 °C | 8,400 | not computed | not computed (judgement open) | - |
+
+**Interpretation.** At 45 °C P-202 sits inside its 300 kW motor at every load, and power and duty scale in direct proportion to flow. E-201 is the concern: at 100 % MCR it already uses 89.8 % of its rating, so whether 55 °C fits in the remaining 162.6 kW (10.2 %) is the key question, and it was not computed this time. At 25 % MCR the fuel flow of 2,100 kg/h is only 100 kg/h (5 %) above the P-202 minimum stable flow, so below that point (about 23.8 % MCR by proportional scaling) minimum-flow recirculation or another operating scheme is needed. The memo's next step is to solve 55 °C directly in HYSYS and, if 100 % MCR exceeds 1,600 kW, review the vaporizer rating or the glycol water conditions. Limits: P-202 efficiency is fixed at 70 % and the K-201 efficiency could not be read.
+
+</details>
+
+<details>
+<summary><b>4. TEG dehydration contactor</b> · With hot inlet gas and a lower TEG circulation rate, does dry gas still meet 84 ppmv water?</summary>
+
+<p align="center"><img src="assets/cases/fpso_teg_dehydration.svg" width="518" alt="Connection sketch of fpso_teg_dehydration.hsc exported by HYSYS Companion"></p>
+
+`fpso_teg_dehydration.hsc`
+
+**Situation.** A topside process engineer on an FPSO is reviewing the TEG dehydration contactor T-100. Seawater cooler fouling pushes the inlet gas from 30 °C up to 38-40 °C on some days, and the operations team wants to cut TEG circulation by 20-30 % to save regenerator fuel gas. The design basis is dry-gas water at or below 84 ppmv (about 4 lb/MMSCF), and this review covers the contactor only (the regenerator is out of scope).
+
+**The case.** Wet gas (Gas, 5,000 kPa) enters at the bottom of the column and lean TEG (LeanOil) at the top; dry gas (OffGas) and rich TEG (RichOil) leave. In the design case the throughput is 5,000 kgmole/h (about 100.2 MMSCFD), inlet gas 30.0 °C, wet gas water 1,000 ppmv. Lean TEG is 40.0 kgmole/h at 40.0 °C (TEG 0.9223, H2O 0.0777 mole fraction), and design dry-gas water is 65.6 ppmv.
+
+**What the agent ran.** 23 tool calls, including rejected ones: reading (`status`, `case_overview`, `case_item` x2, `problems`, `studies_catalog`), a dynamics readiness check (`dynamics_readiness` x1, check only, nothing prepared or run), the change (`change_request_create` x2, `change_request_trial` x1), studies (`study_from_words` x2, `study_create_and_start` x2, `study_get` x5) and exports (`export_streams` x2, `export_study` x2). `change_request_trial` returned only a preview, so the water value for the 25 % cut came from a study.
+- Test study: 2 runs to check the monitors, both converged.
+- Main study: matrix of inlet gas temperature 30, 35, 38 and 40 °C by lean TEG 28, 30, 32, 36 and 40 kgmole/h (70-100 % of design), 21 runs with the base run, all 21 converged.
+- Dynamics readiness: the tool's verdict is "cannot prepare" (columns are not yet supported).
+- Exports: stream table (xlsx), study results (xlsx and csv).
+- The open case was never changed and no apply request was made.
+
+**Results.** Dry gas (OffGas) water in ppmv (H2O mole fraction x 10^6). An asterisk (*) marks a value above the 84 ppmv limit.
+
+| Inlet gas temperature | 28 kgmole/h (70 %) | 30 (75 %) | 32 (80 %) | 36 (90 %) | 40 (100 %, design) |
+|---|---|---|---|---|---|
+| 30 °C | 65.1 | 65.2 | 65.2 | 65.4 | 65.6 |
+| 35 °C | 86.1* | 86.2* | 86.2* | 86.3* | 86.4* |
+| 38 °C | 101.4* | 101.4* | 101.4* | 101.4* | 101.5* |
+| 40 °C | 112.8* | 112.8* | 112.8* | 112.8* | 112.7* |
+
+TEG 25 % cut (40 to 30 kgmole/h, inlet 30 °C): dry-gas water 65.6 to 65.2 ppmv, rich TEG flow 46.06 to 35.72 kgmole/h.
+
+**Interpretation.** The variable that decides the water limit is inlet gas temperature, not TEG circulation. At 30 °C every rate meets the limit, and from 35 °C every rate exceeds it, so the boundary lies between 30 and 35 °C. At a given temperature the spread between 70 and 100 % circulation is within 0.5 ppmv, so a 25 % cut meets the limit in the model only at 30 °C inlet, and on 38-40 °C days restoring the circulation does not fix it. The memo puts holding the inlet near 30 °C first and suggests trying the circulation cut only at 30 °C inlet, in steps. The limits are clear: every calculation fixed wet-gas water at 1,000 ppmv (in reality saturated water rises with temperature), and the tool could not read the column's stage count or specifications.
+
+</details>
+
+<details>
+<summary><b>5. Associated gas compression on an FPSO</b> · Can the plant take more associated gas within compressor driver and cooler limits?</summary>
+
+<p align="center"><img src="assets/cases/fpso_gas_compression.svg" width="880" alt="Connection sketch of fpso_gas_compression.hsc exported by HYSYS Companion"></p>
+
+`fpso_gas_compression.hsc`
+
+**Situation.** A topside process engineer on an FPSO is reviewing the associated gas compression system. In the rainy season seawater warms and the coolers cannot hold the 35 °C design outlet, reaching 40-45 °C, and there is a suspicion that heavier gas has raised compressor load. The engineer asked for a 40 °C cooler outlet change and a study of cooler outlet 30-45 °C against associated gas flow of 80-110 % of design.
+
+**The case.** First-stage separator gas (900 kPa), suction scrubber V-100, first-stage compressor K-100, intercooler E-100, V-101, second-stage compressor K-101, aftercooler E-101, V-102, then export gas. The V-101 and V-102 condensates are combined (MIX-101), let down (VLV-100) and recycled to the suction (RCY-1). The design point is 35 °C cooler outlet and 3,000 kgmole/h of associated gas. Equipment data: drivers for K-100 and K-101 are 4,500 kW each; E-100 and E-101 are rated 9,000 kW each.
+
+**What the agent ran.** 23 tool calls, including rejected ones: reading (`status`, `case_overview`, `problems`, `studies_catalog`), the change (`change_request_create` and `change_request_trial`, once each), studies (`study_from_words` x3, `study_create_and_start` x3, `study_get` x6) and exports (`export_streams` x2, `export_report` x2, `export_study` x1).
+- Study 1: associated gas flow 2,400 to 3,300 kgmole/h (80-110 % of design) at a fixed 35 °C cooler outlet, 8 runs with the base run, all 8 converged.
+- Study 2: probe that sets cooler duty directly, 1 run, failed on a write error.
+- The change tool accepted a cooler outlet temperature, but studies refused to change it, so the 40 °C change and the 30-45 °C axis were not computed. `change_request_trial` also returned only a preview.
+- Exports: stream table (xlsx), flow study results (xlsx), case report (html). Eight tool problems are listed in the memo.
+- The open case was never changed and no apply request was made.
+
+**Results.** Copy study at a fixed 35 °C cooler outlet. Percentages in brackets are against the 4,500 kW drivers and 9,000 kW cooler rating. Bold marks values over a limit.
+
+| Associated gas (kgmole/h, % of design) | K-100 (kW) | K-101 (kW) | E-101 (kW) | Export gas (kg/h) | Recycle (kg/h) |
+|---|---|---|---|---|---|
+| 2,400 (80 %) | 3,322 (73.8 %) | 2,950 (65.6 %) | 6,646 (73.8 %) | 57,709 | 32,749 |
+| 2,550 (85 %) | 3,530 (78.4 %) | 3,135 (69.7 %) | 7,062 (78.5 %) | 61,322 | 34,786 |
+| 2,700 (90 %) | 3,737 (83.0 %) | 3,319 (73.7 %) | 7,476 (83.1 %) | 64,917 | 36,853 |
+| 2,850 (95 %) | 3,944 (87.6 %) | 3,502 (77.8 %) | 7,889 (87.7 %) | 68,509 | 38,923 |
+| 3,000 (100 %) | 4,153 (92.3 %) | 3,689 (82.0 %) | 8,311 (92.3 %) | 72,159 | 40,904 |
+| 3,150 (105 %) | 4,362 (96.9 %) | 3,875 (86.1 %) | 8,731 (97.0 %) | 75,802 | 42,890 |
+| 3,300 (110 %) | **4,569 (101.5 %)** | 4,059 (90.2 %) | **9,144 (101.6 %)** | 79,392 | 44,961 |
+
+**Interpretation.** At the design cooling condition (35 °C), both drivers and both coolers are within limits up to 105 % of design, and at 110 % K-100 and E-101 exceed theirs together. Interpolating, both limits are reached near 108 % of design (about 3,250 kgmole/h), which is a reference value only. Even at design flow K-100 and E-101 have only about 8 % margin, so if cooler outlets rise to 40-45 °C in the rainy season the limit could be reached at design flow. The memo recommends keeping hot-season throughput at or below 105 % of design for now, and, since the recycle supplies about one third of K-100 load, studying on a copy whether the V-102 high-pressure condensate can go to a separate treatment instead of back to the first-stage suction. The main limitation is that cooler outlet temperature could not be varied, so the rainy-season operating range cannot be set; compressor efficiency and a recent gas analysis are also needed.
+
+</details>
+
+<details>
+<summary><b>6. Hydrocarbon dew point control on an FPSO</b> · Within the 1,400 kW summer chiller capacity, how far must the chiller outlet temperature rise?</summary>
+
+<p align="center"><img src="assets/cases/fpso_dewpoint_control.svg" width="880" alt="Connection sketch of fpso_dewpoint_control.hsc exported by HYSYS Companion"></p>
+
+`fpso_dewpoint_control.hsc`
+
+**Situation.** A gas processing engineer on an FPSO is reviewing the export gas hydrocarbon dew point (HCDP) control system. The sales gas contract requires a hydrocarbon dew point at or below 0 °C at transport pressure. A colder chiller outlet makes the dew point safer but raises propane refrigeration compressor power. In summer the available chiller duty is limited to 1,400 kW, and associated gas flow may rise 10 % above the 2,800 kgmole/h design. The engineer asked for a change raising the chiller outlet to -10 °C and a study of chiller outlet -20 to -5 °C against feed flow of 90-110 % of design.
+
+**The case.** Compressed associated gas (7,000 kPa, 35 °C), gas-gas exchanger cold side (E-300), propane chiller (E-301, outlet -15 °C), low-temperature separator (LTS, V-300). LTS gas is warmed to 28 °C in the warm side exchanger (E-302) and leaves as sales gas; LTS condensate (NGL) is let down through VLV-300 to 2,000 kPa and flashed in V-301. At the 2,800 kgmole/h design flow, E-301 duty is 1,569.8 kW, sales gas is 2,176.8 kgmole/h (43.62 MMSCFD) and NGL product is 14,310 kg/h (25.69 m³/h). Equipment data: E-301 rated 1,800 kW (1,400 kW available in summer), refrigeration COP assumed 2.4 at -15 °C and 3.1 at -5 °C, NGL pump design 20 m³/h.
+
+**What the agent ran.** 29 tool calls, including rejected ones: reading (`status` x2, `case_overview`, `problems`, `case_item`, `studies_catalog`), the change (`change_request_create` and `change_request_trial`, once each), studies (`study_from_words` x2, `study_create_and_start` x2, `study_get` x10) and exports (`export_streams` x3, `export_report` x2, `export_study` x2). `change_request_trial` returned only a preview (`solved: false`), so, as the tool advised, the change was run as a study.
+- Study 1: trial of the -10 °C change, 2 runs with the base run, both converged.
+- Study 2: matrix of chiller outlet -20, -17.5, -15, -12.5, -10, -7.5 and -5 °C by associated gas flow 2,520 to 3,080 kgmole/h (90-110 % of design), 36 runs with the base run, all 36 converged.
+- Exports: stream table (xlsx), both study results (xlsx), case report (html).
+- The open case was never changed and no apply request was made.
+
+**Results.** Design flow, chiller outlet -15 to -10 °C. The COP at -10 °C was not given, so the memo reports a range between 2.4 and 3.1.
+
+| Item | -15 °C (current) | -10 °C (proposed) | Change |
+|---|---|---|---|
+| E-301 chiller duty | 1,569.8 kW | 1,169.8 kW | -400.0 kW (-25.5 %) |
+| Compressor power (via COP) | 654 kW (COP 2.4) | 377-487 kW (COP 3.1-2.4) | lower |
+| E-302 warm-side duty | 1,545.8 kW | 1,450.9 kW | -94.9 kW |
+| Sales gas flow | 2,176.8 kgmole/h (43.62 MMSCFD) | 2,286.5 kgmole/h (45.82 MMSCFD) | +109.7 kgmole/h (+5.0 %) |
+| Sales gas nC4 mole fraction | 0.0095 | 0.0114 | heavier |
+| LTS condensate | 623.2 kgmole/h | 513.5 kgmole/h | -109.7 kgmole/h |
+| NGL product | 14,310 kg/h (25.69 m³/h) | 12,240 kg/h (22.04 m³/h) | -2,070 kg/h (-14.5 %) |
+| NGL product temperature | -40.9 °C | -34.9 °C | +6.0 °C |
+
+In the study (model E-301 basis) the lowest chiller outlet that keeps the 1,400 kW summer limit at design flow (100 %) is about -12.9 °C (linear interpolation between grid points).
+
+**Interpretation.** Taken at face value, the -15 °C setting cannot process design flow in summer (even 90 % flow needs 1,413 kW), while -10 °C stays inside the limit up to 110 % flow (1,287 kW). But the gas-gas exchanger heat balance does not close: the cold side E-300 removes 1,833.2 kW while the warm side E-302 receives only 1,545.8 kW, a 287.4 kW gap. The memo corrected for this with E-300 + E-301 - E-302 and found that at design flow even -10 °C needs 1,552 kW, over the summer limit, and that about -7 °C would be needed to stay within it. The two views differ enough that modelling the exchanger as one unit and re-solving should come first. The dew point cannot be checked directly with this case: it has no dew point or phase envelope result, the feed composition ends at butane (no C5+), and the contract transport pressure was not given. Raising the chiller temperature makes the sales gas heavier and shrinks the dew point margin. Checking it needs an extended GC analysis, the transport pressure, a cricondentherm calculation and measured HCDP analyzer values.
+
+</details>
+
+<details>
+<summary><b>7. Fuel gas conditioning with the preheater bypassed</b> · Can the gas turbines run on fuel gas with the preheater E-400 bypassed?</summary>
+
+<p align="center"><img src="assets/cases/fpso_fuel_gas_conditioning.svg" width="880" alt="Connection sketch of fpso_fuel_gas_conditioning.hsc exported by HYSYS Companion"></p>
+
+`fpso_fuel_gas_conditioning.hsc`
+
+**Situation.** A utilities and power engineer on an FPSO must bypass the fuel gas preheater E-400 for several days because of hot water system maintenance. The gas turbine maker requires the fuel gas to be at least 28 °C above its hydrocarbon dew point, with no liquid ahead of the fuel nozzles. During maintenance, winter seawater can pull the feed gas temperature down to 25 °C. The engineer asked for a no-preheat change, a study of feed gas 25-35 °C against fuel flow of 900-1,200 kgmole/h, and the superheater outlet temperature required.
+
+**The case.** High-pressure gas from before dew point control (7,000 kPa, 35 °C, 1,100 kgmole/h) goes through hot water preheater E-400 (outlet 70 °C), pressure control valve PCV-400 (2,800 kPa), fuel gas KO drum V-400, electric superheater E-401 (outlet 60 °C), and on to three gas turbines. Currently the PCV-400 outlet is 47.8 °C (vapour fraction 1.0), V-400 liquid is 0 kg/h and E-401 duty is 196.0 kW. Equipment data: E-401 rated 450 kW (maximum outlet 90 °C), V-400 liquid handling capacity 300 kg/h, total turbine fuel demand about 1,100 kgmole/h (900-1,200).
+
+**What the agent ran.** 50 tool calls, including rejected ones: reading (`status`, `case_overview`, `problems`, `studies_catalog`, `case_item`), the change (`change_request_create` and `change_request_trial`, once each), studies (`study_create_and_start` x3, `study_get` x33) and exports (`export_streams` x2, `export_report` x2, `export_study` x3). `change_request_trial` returned only a preview (`solved: false`), so the numbers come from studies.
+- Study 1: check of the no-preheat change (E-400 outlet 35 °C), 2 runs with the base run, both converged.
+- Study 2: no preheat, E-401 outlet held at 60 °C, feed gas 25, 28, 31 and 35 °C by fuel 900, 1,000, 1,100 and 1,200 kgmole/h, 16 runs, all 16 converged.
+- Study 3: E-401 outlet set to the dew point (KO drum gas temperature) plus 28 °C, rounded up, and re-run, 12 runs, all 12 converged.
+- Exports: stream table (xlsx), three study results (xlsx), case report (html).
+- The open case was never changed and no apply request was made. The change request (cr-bf2700aa) was trial-only and remains unapplied.
+
+**Results.** No-preheat trial (E-400 outlet = 35 °C, 1,100 kgmole/h, E-401 outlet kept at 60 °C).
+
+| Item | Current (70 °C preheat) | No preheat (35 °C) | Limit |
+|---|---|---|---|
+| PCV-400 outlet temperature | 47.8 °C | 8.5 °C (vapour fraction 0.986) | - |
+| V-400 liquid | 0 kg/h | 688 kg/h (15.2 kgmole/h) | 300 kg/h |
+| Gas to turbines | 1,100 kgmole/h | 1,084.8 kgmole/h | - |
+| E-401 duty | 196.0 kW | 791.8 kW | 450 kW |
+| E-400 duty | 679.4 kW | 5.9 kW | - |
+
+In the operating-range study (16 combinations) KO drum liquid ranged from 563 kg/h (feed 35 °C, 900 kgmole/h) to 2,330 kg/h (25 °C, 1,200 kgmole/h), and E-401 duty at a 60 °C outlet was 648-905 kW, over the 450 kW rating in every case. With the outlet lowered to dew point + 28 °C (31-37 °C), E-401 duty is at most 438.3 kW at 1,100 kgmole/h or less, within rating.
+
+**Interpretation.** The KO drum decides it. In every combination of feed 25-35 °C and fuel 900-1,200 kgmole/h the liquid exceeds the 300 kg/h handling capacity, with a high-level trip risk, so no range for operating without preheat was found in this study. The superheater fits within rating at 1,100 kgmole/h or less if its setpoint is lowered to dew point + 28 °C, but a separate way to handle the KO drum liquid is still required. The memo therefore does not recommend simply bypassing E-400 and asks to look first at a substitute heat source (such as temporary heating) for the maintenance period. Limits: the tool gave no dew point property, so the KO gas temperature stood in for it; the model composition has no C5+ or water; and the bypass was modelled as an E-400 outlet of 35 °C, which leaves the 50 kPa pressure drop in place.
+
+</details>
+
+<details>
+<summary><b>8. CO2 compression for CCS in winter</b> · In winter, is it safe if the E-503 outlet falls to 20 °C (no liquid CO2, compressor limits)?</summary>
+
+<p align="center"><img src="assets/cases/ccs_co2_compression.svg" width="880" alt="Connection sketch of ccs_co2_compression.hsc exported by HYSYS Companion"></p>
+
+`ccs_co2_compression.hsc`
+
+**Situation.** A process engineer on a CCS project is reviewing winter operation of a four-stage compression system that sends captured CO2 to a subsea storage pipeline. When seawater drops to 8 °C and the temperature control valve fails to hold, the E-503 outlet can fall to 15-20 °C. The fourth-stage suction (about 4,700 kPa) is near the CO2 critical point, so if it gets too cold, liquid CO2 can form in V-503 and reach the K-504 suction. The engineer asked for a change lowering the E-503 outlet to 20 °C and a study of E-503 outlet 15-35 °C against CO2 flow of 100-140 t/h.
+
+**The case.** Captured CO2 (150 kPa, 40 °C, 125 t/h, 95.5 % CO2 with N2, methane and ethane impurities) is compressed in four stages by K-501 to K-504, passing a seawater cooler (E-501 to E-504) and a KO drum (V-501 to V-503) at each stage, and sent as dense phase at 15,000 kPa. At the design point the E-503 outlet is 30 °C and the fourth-stage suction is 4,720 kPa and 30.0 °C. Equipment conditions: each stage's suction gas must be at least 10 °C above its dew point, V-503 has no design for liquid CO2, K-504 motor 3,000 kW, four-stage total power limit 14,000 kW.
+
+**What the agent ran.** 59 tool calls, including rejected ones: reading (`status`, `case_overview`, `problems`, `studies_catalog`), the change (`change_request_create` and `change_request_trial`, once each), studies (`study_from_words` x1, `study_create_and_start` x2, `study_get` x44) and exports (`export_streams` x2, `export_report` x2, `export_study` x2).
+- Change trial: inside `change_request_trial` one copy run converged (it showed only temperature, duty and power, so the same condition was re-checked with a study).
+- Study 1: check of E-503 outlet 20 °C (125 t/h), 2 runs with the base run, both converged.
+- Study 2: E-503 outlet 15, 20, 25, 30 and 35 °C by CO2 100, 110, 120, 130 and 140 t/h, 26 runs with the base run, all 26 converged (about 80 s per run, about 38 min in total).
+- Exports: stream table (xlsx), two study results (xlsx), case report (html).
+- The open case was never changed and no apply request was made.
+
+**Results.** E-503 outlet 20 °C change trial (125 t/h, on a copy).
+
+| Item | 30 °C (current) | 20 °C (winter) | Change |
+|---|---|---|---|
+| V-503 liquid | 0 kg/h | 0 kg/h | none |
+| Stage 4 suction temperature / density | 30 °C / 110.97 kg/m³ | 20 °C / 122.41 kg/m³ | density +10.3 % |
+| Stage 4 suction dew-point margin | 20.52 °C | 10.52 °C | 0.52 °C above the 10 °C requirement |
+| K-504 power | 2,582.6 kW | 2,362.7 kW | -219.9 kW |
+| Four-stage total power | 12,922.7 kW | 12,702.9 kW | -219.9 kW |
+| E-503 / E-504 duty | 4,797.5 / 8,010.1 kW | 5,317.5 / 7,270.3 kW | E-503 +520 kW |
+| Stage 4 discharge temperature | 140.2 °C | 126.3 °C | -13.9 °C |
+
+In the study, the range that meets all of dew-point margin at least 10 °C, K-504 at most 3,000 kW, total at most 14,000 kW and V-503 liquid 0 is E-503 outlet 20 to 35 °C and CO2 flow 100 to 130 t/h (on a 5 °C, 10 t/h grid). The stage 4 suction dew point stayed at 9.48 °C regardless of flow or temperature, and V-503 liquid was 0 kg/h in all 26 runs.
+
+**Interpretation.** In the model, liquid CO2 forms at or below the stage 4 suction dew point of 9.48 °C, but the real lower bound is set by the maker's requirement of at least 10 °C above dew point. The calculated floor is therefore 19.48 °C, and running at 20 °C leaves only 0.52 °C of margin. A case where the TCV fails to hold at 8 °C seawater and the outlet drops to 15-20 °C breaks that requirement. Power falls as the outlet gets colder (about 220 kW per 10 °C at 125 t/h), but what limits winter power is flow, not temperature: at 140 t/h the total exceeds its limit at every temperature. The memo recommends a winter setpoint of 25 °C (15.5 °C dew-point margin), a low-temperature alarm and interlock at 20 °C or above, and CO2 flow of 130 t/h or less. Limits: the composition has no water, so water separation in V-501 to V-503 and hydrates cannot be judged with this model; the property package was not reported; and the compressors use a fixed 78 % adiabatic efficiency with no performance curves, so surge margin is not reflected.
+
+</details>
+
+<details>
+<summary><b>9. FSRU regasification: night turndown and ship-to-ship transfer</b> · Can the FSRU turn down and take more BOG without venting from the recondenser?</summary>
+
+<p align="center"><img src="assets/cases/fsru_regas_recondenser.svg" width="880" alt="Connection sketch of fsru_regas_recondenser.hsc exported by HYSYS Companion"></p>
+
+`fsru_regas_recondenser.hsc`
+
+**Situation.** An FSRU operations engineer must cut send-out to 100 t/h at night, and BOG rises to 12 t/h during ship-to-ship (STS) cargo transfer. With low send-out and high BOG, the recondenser may not absorb all the BOG and V-601 vents to flare, which is not allowed in normal operation. The candidate fix is raising the recondenser pressure from 800 to 1,000 kPa. The engineer asked for a change trial, a send-out × BOG study, a pressure comparison and a memo, and no apply request.
+
+**The case.** Cargo LNG 400 t/h (120 kPa, -161.2 °C) → booster pump P-601 → 800 kPa. Cargo BOG 9 t/h (120 kPa, -130 °C, 14 mol% N₂) → compressor K-601 → 800 kPa. Both mix in the recondenser (MIX-601 + V-601), then HP pump P-602 takes it to 9,500 kPa and seawater vaporizer E-601 sends it out at 5 °C. Base: send-out 409 t/h, vent 0 kg/h, P-601 238.4 kW, P-602 2,956.1 kW, K-601 557.2 kW, E-601 75,946.5 kW. Ratings: P-601 400 kW, P-602 3,500 kW, K-601 700 kW, E-601 90 MW.
+
+**What the agent ran.** Reading state and structure (`status`, `case_overview`, `problems`, `case_item` x2, `studies_catalog`), drafting the change and solving it on a copy (`change_request_create`, `change_request_trial` once, with vent and pump power named in `watch`), two studies (`study_create_and_start`) and exports (stream table, two study results, HTML report). The agent waited for each study in the same session with `study_get`.
+- Change: cargo LNG 400 to 150 t/h, solved on a copy, converged.
+- Study 1: recondenser 800 kPa, LNG 100 to 450 t/h (50 t/h steps) × BOG 6 to 12 t/h, 32 runs, all converged.
+- Study 2: recondenser 1,000 kPa, same grid, 32 runs, all converged.
+- The open case was never changed and no apply request was made.
+
+**Results.**
+
+| BOG (t/h) | Lowest send-out with zero vent (800 / 1,000 kPa) | K-601 power (kW, 800 / 1,000 kPa) | Recondenser inlet at 100 t/h (°C, 800 / 1,000) |
+|---|---|---|---|
+| 6 | 106 / 106 t/h | 371.5 / 428.0 | -148.3 / -147.6 |
+| 8 | 108 / 108 t/h | 495.3 / 570.6 | -144.6 / -143.7 |
+| 10 | 110 / 110 t/h | 619.1 / 713.3 | -141.0 / -140.0 |
+| 12 | 112 / 112 t/h | 742.9 / 855.9 | -137.6 / -136.5 |
+
+Night change (LNG 150 t/h): vent 0, send-out 159 t/h, P-601 89.4 kW, P-602 1,178.7 kW, E-601 28,324.2 kW.
+
+**Interpretation.** All 64 runs had zero vent, so the lowest send-out sits at the study's lower bound (LNG 100 t/h) and the effect of 1,000 kPa cannot be told apart in this range. The real limit is the compressor: at 12 t/h BOG, K-601 needs 742.9 kW against its 700 kW rating, and at 1,000 kPa it is over from 10 t/h (713.3 kW). The memo recommends keeping 800 kPa and recalibrating the model against plant vent events before re-evaluating. Limits: V-601 is an adiabatic equilibrium flash with no contact efficiency or heat ingress, and pump and compressor efficiencies are fixed regardless of flow.
+
+</details>
 
 ## Install and update
 

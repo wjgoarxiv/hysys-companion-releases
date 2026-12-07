@@ -42,7 +42,7 @@ HYSYS Companion은 Aspen HYSYS 옆에서 쓰는 Windows 데스크톱 앱이에�
 
 ## 소개와 튜토리얼
 
-설치하기 전에 브라우저에서 한 페이지로 볼 수 있어요. 앞부분 "소개"는 앱으로 무엇을 할 수 있는지 15장으로 보여 줘요(한국어·영어). 이어지는 "따라 하기"는 연습 화면 위에서 안내 말풍선이 다음에 누를 곳을 짚어 줘요. 14단계를 직접 누르거나 "그냥 보기"로 지켜볼 수 있어요. 왼쪽 목차에서 원하는 곳으로 바로 갈 수 있어요.
+설치하기 전에 브라우저에서 한 페이지로 볼 수 있어요. 앞부분 "소개"는 앱으로 무엇을 할 수 있는지 17장으로 보여 줘요(한국어·영어). 이어지는 "따라 하기"는 연습 화면 위에서 안내 말풍선이 다음에 누를 곳을 짚어 줘요. 15단계를 직접 누르거나 "그냥 보기"로 지켜볼 수 있어요. 왼쪽 목차에서 원하는 곳으로 바로 갈 수 있어요.
 
 <p align="center">
   <a href="https://wjgoarxiv.github.io/hysys-companion-releases/#tutorial">
@@ -107,9 +107,10 @@ HYSYS Companion은 Aspen HYSYS 옆에서 쓰는 Windows 데스크톱 앱이에�
 - **질문**: "이 탑의 환류비는?"처럼 물으면 열린 케이스의 실제 값으로 답해요. 파일에서 못 찾은 값은 못 찾았다고 말해요.
 - **버전**: 스냅샷을 저장하고, 두 버전을 값과 단위까지 비교하고, 이전 버전을 새 파일로 열어요.
 - **스터디**: 설계 케이스 표, 값 바꿔 보기(스윕), Dynamics 실행을 복사본에서 하나씩 차례로 돌리고, 끝나면 알려줘요. Dynamics(케이스 홈 준비 카드, 새 케이스 옵션, 스터디의 동적 모사)는 아직 실험 기능이에요. 동적 사본은 지금은 밸브와 분리기로 된 공정에서 자동으로 만들어요. 압축기나 냉각기가 있으면 어떤 장치 때문인지 알려줘요.
-- **PFD**: 장치나 스트림을 누르면 들어오고 나가는 흐름과 값을 보여줘요.
+- **PFD**: 장치나 스트림을 누르면 들어오고 나가는 흐름과 값을 보여줘요. "보기 방식"에서 **도면 보기**를 고르면 장치 기호가 들어간 PFD 도면으로 보고, 확대·축소·맞춤을 할 수 있어요.
+- **흐름도 아이콘 정리**: 케이스 홈의 "흐름도 아이콘 정리"를 누르면 공급은 왼쪽, 제품은 오른쪽으로 아이콘 위치만 정리해요. 장치·연결·값은 그대로예요. 결과는 새 버전 파일(`_vN.hsc`)로 저장하고 원본은 바꾸지 않아요. 외부 AI도 같은 작업을 요청할 수 있고, 앱에서 승인해야 실행돼요.
 - **도면 저장**: 케이스 홈과 새 케이스 초안의 흐름도를 표제란과 스트림 표가 있는 도면으로 SVG, PNG, PDF로 저장해요.
-- **Agent Link**: 외부 AI 도구(Claude Code, Claude Desktop, Codex CLI, Gemini CLI, Cursor, VS Code, Grok Build, OpenCode)를 버튼 한 번으로 연결해요. 연결 전에 **동작 미리보기**로 요청 → 도구 호출 → 승인 → HYSYS 적용 과정을 실제 케이스로 먼저 볼 수 있어요. 연결되면 승인 대기열, 도구 기록, 케이스 지표를 한 화면에서 지켜봐요.
+- **Agent Link**: 외부 AI 도구(Claude Code, Claude Desktop, Codex CLI, Gemini CLI, Cursor, VS Code, Grok Build, OpenCode)를 버튼 한 번으로 연결해요. 연결 전에 **동작 미리보기**로 요청 → 도구 호출 → 승인 → HYSYS 적용 과정을 실제 케이스로 먼저 볼 수 있어요. 연결되면 승인 대기열, 도구 기록, 케이스 지표를 한 화면에서 지켜봐요. 쓰고 있는 에이전트 안에서 직접 등록하고 싶으면 도구 옆 **미리보기**를 누르세요. 이 PC의 실제 경로로 만든 등록 명령(CLI)이나 설정 내용(앱)과 확인 방법을 보여 주고, **명령 복사**로 바로 붙여 넣을 수 있어요.
 - **튜토리얼**: 실제 화면 위에서 16단계로 따라 해요. 단계마다 앱에서 녹화한 짧은 영상이 나오고, 누르면 크게 볼 수 있어요. 멈춘 곳부터 이어 할 수 있어요. 브라우저용 연습판은 [소개와 튜토리얼](#소개와-튜토리얼)에 있어요.
 
 ### 화면 둘러보기
@@ -616,7 +617,7 @@ The installer on the release page is `HYSYSCompanion_Native_Setup_<version>.exe`
 
 ## Intro and tutorial
 
-See it in the browser before installing, on one page. The first part, Intro, shows what the app can do in 15 slides, in Korean and English. The second part, the tutorial (Korean), puts a guide bubble on a practice screen to point at the next thing to press; walk the 14 steps yourself or press "그냥 보기" (just watch). The contents list on the left jumps anywhere.
+See it in the browser before installing, on one page. The first part, Intro, shows what the app can do in 17 slides, in Korean and English. The second part, the tutorial (Korean), puts a guide bubble on a practice screen to point at the next thing to press; walk the 15 steps yourself or press "그냥 보기" (just watch). The contents list on the left jumps anywhere.
 
 <p align="center">
   <a href="https://wjgoarxiv.github.io/hysys-companion-releases/#tutorial">
@@ -681,9 +682,10 @@ Describe the process, or upload a PFD picture (PNG, JPEG or PDF), and the app sh
 - **Questions**: Ask "What is the reflux ratio of this column?" and the answer comes from the real values in the open case. A value it cannot find is reported as not found.
 - **Versions**: Save snapshots, compare two versions with values and units, open an earlier version as a new file.
 - **Studies**: Run a design-case table, a value sweep and Dynamics runs one after another on copies, and get told when they finish. Dynamics (the Case home prepare card, the new-case option and Dynamics studies) is still experimental. A dynamic copy is prepared automatically for processes made of valves and separators; if a compressor or a cooler is in the way, the card names it.
-- **PFD**: Click a unit or stream to see the flows in and out with their values.
+- **PFD**: Click a unit or stream to see the flows in and out with their values. Pick **Sheet view** under "View" to see the flowsheet as a PFD drawing with equipment symbols, with zoom, zoom out and fit.
+- **Tidy flowsheet**: Press "Tidy flowsheet" on Case home to rearrange only the icon positions, feeds left and products right. Units, connections and values stay the same. The result is saved as a new version file (`_vN.hsc`) and the original is not changed. An outside AI can ask for the same thing, and it runs only after you approve it in the app.
 - **Drawing export**: Save the flowsheet from Case home or a new-case draft as a drawing with a title block and stream table, in SVG, PNG or PDF.
-- **Agent Link**: Connect an outside AI tool (Claude Code, Claude Desktop, Codex CLI, Gemini CLI, Cursor, VS Code, Grok Build, OpenCode) with one click. Before you connect, **See how it works** replays a real request (ask → tools → approve → apply in HYSYS). Once connected, watch the approval queue, tool timeline and case figures on one screen.
+- **Agent Link**: Connect an outside AI tool (Claude Code, Claude Desktop, Codex CLI, Gemini CLI, Cursor, VS Code, Grok Build, OpenCode) with one click. Before you connect, **See how it works** replays a real request (ask → tools → approve → apply in HYSYS). Once connected, watch the approval queue, tool timeline and case figures on one screen. To register it yourself from inside the agent you use, press **Preview** next to the tool: it shows the command (CLIs) or settings entry (apps) built from this PC's real paths and how to check it, with **Copy the command**.
 - **Tutorial**: A 16-step walkthrough on the real screens; each step shows a short clip recorded from the app that opens larger on click, and it resumes where you stopped.
 
 ### A look at the screens

@@ -231,7 +231,7 @@ HYSYS Companion은 Aspen HYSYS 옆에서 쓰는 Windows 데스크톱 앱이에�
 | 8 | <a href="assets/cases/ccs_co2_compression.png"><img src="assets/cases/ccs_co2_compression.png" width="860" alt="Aspen HYSYS V11 PFD of ccs_co2_compression.hsc"></a><br>**겨울철 CCS CO2 압축** (`ccs_co2_compression.hsc`)<br>포집 CO2(150 kPa, 40 °C, 125 t/h, CO2 95.5 %에 N2·메탄·에탄 불순물)를 K-501~K-504로 4단 압축하고, 단마다 해수 냉각기(E-501~E-504)와 KO 드럼(V-501~V-503)을 거쳐 15,000 kPa 밀도상(dense phase)으로 보내요. 설계 조건은 E-503 출구 30 °C이고, 4단 흡입은 4,720 kPa, 30.0 °C예요. 설비 조건: 각 단 흡입 가스는 이슬점보다 10 °C 이상 과열, V-503은 액체 CO2 처리 설계 없음, K-504 전동기 3,000 kW, 4단 합계 전력 한계 14,000 kW. |
 | 9 | <a href="assets/cases/fsru_regas_recondenser.png"><img src="assets/cases/fsru_regas_recondenser.png" width="860" alt="Aspen HYSYS V11 PFD of fsru_regas_recondenser.hsc"></a><br>**FSRU 재기화: 야간 저송출과 STS** (`fsru_regas_recondenser.hsc`)<br>화물창 LNG 400 t/h(120 kPa, -161.2 °C) → 부스터 펌프 P-601 → 800 kPa. 화물창 BOG 9 t/h(120 kPa, -130 °C, N₂ 14 mol%) → 압축기 K-601 → 800 kPa. 둘을 재응축기(MIX-601 + V-601)에서 섞은 뒤 고압 펌프 P-602로 9,500 kPa, 해수 기화기 E-601에서 5 °C로 송출해요. 기준값: 송출 409 t/h, 벤트 0 kg/h, P-601 238.4 kW, P-602 2,956.1 kW, K-601 557.2 kW, E-601 75,946.5 kW. 설비 정격: P-601 400 kW, P-602 3,500 kW, K-601 700 kW, E-601 90 MW. |
 | 10 | <a href="assets/cases/saf_hp_lp_flash_dynamics.png"><img src="assets/cases/saf_hp_lp_flash_dynamics.png" width="860" alt="saf_hp_lp_flash_stabilization_dyn.hsc 300초 Aspen HYSYS Dynamics 과도응답 플롯"></a><br>**SAF 2단 플래시 안정화 (정상상태 + 300초 Dynamics)** (`saf_hp_lp_flash_stabilization_dyn.hsc`)<br>v0.10.54에서 자연어로 생성한 Peng-Robinson 기반 SAF 수소처리 유출물(`SAF_Feed`, 50 °C, 4,500 kPa, 1,000 kgmol/h, 79,724.8 kg/h; H2/C1/C3/C6 + C8–C14 파라핀) 공정이에요. 입구 밸브 `VLV-100`(4,000 kPa) → 고압 분리기 `V-100`(`H2_Recycle_Gas` 1,918.2 kg/h + `HP_SAF_Liquid` 77,806.6 kg/h) → 감압 밸브 `VLV-101`(450 kPa) → 저압 안정화 드럼 `V-101`(`LP_Fuel_Gas` 489.0 kg/h + `LP_SAF_Liquid`) → 제품 밸브 `VLV-102`(200 kPa, `SAF_Product` 77,317.7 kg/h, 질량 회수율 97.0 wt%)로 구성돼요. `dynamics_ready=true`와 `dynamics_prepare`로 상부 가스 밸브 2기(`V-100-H2_Recycle_Gas-V`, `V-101-LP_Fuel_Gas-V`)와 자동 액위 제어기 2기(`LIC-V-100`, `LIC-V-101`)를 구성한 뒤 Aspen HYSYS Dynamics에서 300초 과도응답 시뮬레이션을 실행했어요. |
-| 11 | <a href="assets/cases/guyana_fpso_production.png"><img src="assets/cases/guyana_fpso_production.png" width="860" alt="Aspen HYSYS V11 PFD of guyana_deepwater_fpso_production_v2.hsc after the flowsheet tidy: six subsea lines on the left, separation, gas compression and injection to the right"></a><br>**심해 FPSO 생산 설비, 흐름도 정리 후** (`guyana_deepwater_fpso_production.hsc`)<br>왼쪽부터 생산 라인 6개(해저 플로우라인 FL-* → 라이저 RS-*, 각 2,600 kmol/h, 160 bar, 85 °C) → 생산 헤더 MIX-100 → 입구 초크 VLV-100(21 bar) → 3상 분리기 V-100/V-101/V-102(21, 6, 1.8 bar, 사이에 가열기 E-100 80 °C, E-101 90 °C) → 원유 냉각기 E-102(45 °C) → 수출 펌프 P-100이에요. 가스는 K-100(6.2 bar) → K-101(21 bar) → K-102(70 bar, 9,917 kW)로 압축하고 단마다 40 °C 냉각과 스크러버를 거쳐, TEE-100에서 연료가스와 가스 주입(K-103 180 bar → K-104 350 bar)으로 나눠요. 아래 줄은 해수 주입 펌프 P-101/P-102(310 bar)예요. 그림은 '흐름도 아이콘 정리'로 아이콘 129개를 27열에 다시 놓은 `_v2.hsc`를 HYSYS V11에서 캡처했어요. 유닛, 연결, 값은 바뀌지 않았어요. 알려진 한계: 라이저 고도 +1,700 m가 풀이에 반영되지 않아 RS-N1 압력강하가 1.1 bar뿐이고, TEE-100이 50/50으로 나뉘고, 해수 유량이 100 kmol/h로 들어갔어요. TEG 탈수(X-100)는 수렴을 위해 뺐어요. |
+| 11 | <a href="assets/cases/guyana_fpso_production.png"><img src="assets/cases/guyana_fpso_production.png" width="860" alt="Aspen HYSYS V11 PFD of guyana_deepwater_fpso_production_v2.hsc after the flowsheet tidy: six subsea lines on the left, separation, gas compression and injection to the right"></a><br>**심해 FPSO 생산 설비, 흐름도 정리 후** (`guyana_deepwater_fpso_production.hsc`)<br>왼쪽부터 생산 라인 6개(해저 플로우라인 FL-* → 라이저 RS-*, 각 2,600 kmol/h, 160 bar, 85 °C) → 생산 헤더 MIX-100 → 입구 초크 VLV-100(21 bar) → 3상 분리기 V-100/V-101/V-102(21, 6, 1.8 bar, 사이에 가열기 E-100 80 °C, E-101 90 °C) → 원유 냉각기 E-102(45 °C) → 수출 펌프 P-100이에요. 가스는 K-100(6.2 bar) → K-101(21 bar) → K-102(70 bar, 9,917 kW)로 압축하고 단마다 40 °C 냉각과 스크러버를 거쳐, TEE-100에서 연료가스와 가스 주입(K-103 180 bar → K-104 350 bar)으로 나눠요. 아래 줄은 해수 주입 펌프 P-101/P-102(310 bar)예요. 그림은 '흐름도 아이콘 정리'로 아이콘 129개를 27열에 다시 놓은 `_v2.hsc`를 HYSYS V11에서 캡처했어요. 유닛, 연결, 값은 바뀌지 않았어요. 다만 라이저 고도 +1,700 m가 풀이에 들어가지 않아 RS-N1 압력강하가 1.1 bar뿐이고, TEE-100은 50/50으로 나뉘었고, 해수 유량은 100 kmol/h로 들어갔어요. 자세한 내용은 아래 11번 상세에 있어요. TEG 탈수(X-100)는 수렴을 위해 뺐어요. |
 
 ### 사례 상세
 
@@ -532,6 +532,43 @@ TEG 25 % 감소안(40 → 30 kgmole/h, 입구 30 °C): 건조 가스 수분 65.6
 
 </details>
 
+<details>
+<summary><b>11. 심해 FPSO 생산 설비: 말로 만들고 흐름도 정리하기</b> · 공개 자료로 심해 FPSO 전체를 말로 만들고 PFD까지 정리할 수 있나?</summary>
+
+`guyana_deepwater_fpso_production.hsc` (정리 후 `guyana_deepwater_fpso_production_v2.hsc`)
+
+**상황.** 공개된 심해 FPSO 자료(Liza Unity급: 원유 220,000 bopd, 가스 400 MMscfd, 수주입 250,000 bwpd, 수심 약 1,700 m, 12인치 생산 라인 6개와 강재 lazy-wave 라이저)를 바탕으로 해저부터 상부 설비까지 한 케이스로 만들어 달라는 요청이었어요. 해저 배관은 실제 치수에 가깝게 넣고, 다 만든 뒤 PFD를 정리하는 데까지가 범위였어요.
+
+**입력한 설계 조건.**
+- 유체: Peng-Robinson, 성분 16개(N2, CO2, C1~C10, n-C15, n-C20, H2O). 31.9 API 원유에 생산수 약 26 mol%.
+- 해저: 드릴 센터 3곳에 생산 라인 6개, 라인마다 2,600 kmol/h, 160 bar, 85 °C. 플로우라인 3,600~6,600 m(고도 +50~+150 m)와 라이저 2,700 m(고도 +1,700 m). 배관은 모두 내경 0.273 m, 외경 0.3238 m, 조도 0.000046 m, 10구간이에요.
+- 상부: 입구 초크 21 bar → 3상 분리기 3단(21, 6, 1.8 bar), 원유 45 °C 냉각과 수출 펌프 4 bar, 가스 압축 3단(6.2, 21, 70 bar, 단마다 40 °C 냉각과 스크러버), 연료가스 분기, 가스 주입 2단(180, 350 bar), 해수 주입 310 bar.
+
+**에이전트가 한 일.** `new_case_from_words`로 초안을 만들고, 앱이 물은 항목에 `new_case_answer`로 답한 뒤 `new_case_revise`로 몇 번 고쳤어요. 사본 풀이가 수렴하자 `request_open_new_case`로 열기를 요청했고, 사람이 앱에서 승인했어요. 이어서 `pfd_tidy_preview`로 새 배치를 미리 보고 `request_pfd_tidy`로 정리를 요청해 다시 승인을 받았어요. 마지막으로 `change_request_create`와 `change_request_trial`로 라이저 고도와 TEE-100 분배를 고치려 했어요.
+- TEG 탈수를 대신한 성분 분리기 X-100은 사본 확인이 끝나지 않아 빼고, V-105 가스를 TEE-100에 바로 연결했어요.
+- 흐름도 정리는 아이콘 129개를 27열에 놓고 새 버전 파일 `_v2.hsc`로 저장했어요. HYSYS 프로세스(PID)는 그대로였어요.
+
+**결과.**
+
+| 위치 | 압력 | 온도 | 유량 | 비고 |
+|---|---:|---:|---:|---|
+| 생산 라인 1개 입구 | 160 bar | 85 °C | 163.1 t/h | 기상분율 0.098 |
+| 플로우라인 출구 6개 | 157.3~158.6 bar | 85.0 °C | 라인당 163.1 t/h | 기상분율 0.10~0.11 |
+| 라이저 출구 6개 | 156.2~157.5 bar | 85.0 °C | 합계 978.5 t/h | |
+| HP 분리기 V-100 | 21 bar | 77.7 °C | 가스 146.0, 오일 762.4, 물 70.1 t/h | |
+| 안정화 원유(P-100 출구) | 4 bar | 45.1 °C | 733.0 t/h | E-102 열부하 19,655 kW |
+| 생산수(MIX-101) | 1.8 bar | 78.1 °C | 70.1 t/h | |
+| 주 압축기 K-102 | 70 bar | 179.5 °C | 162.9 t/h | 9,917 kW |
+| 가스 주입 K-103 → K-104 | 180 → 350 bar | 119.8 / 83.5 °C | 75.5 t/h | 2,824 kW, 1,879 kW |
+
+**해석.** 해저 6개 라인, 3단 분리, 가스 압축과 주입까지 유닛 42개짜리 케이스가 말로 만들어져 수렴했어요. 흐름도 정리 뒤에는 생산 라인이 왼쪽에 세로로 서고, 분리와 압축이 한 줄로 오른쪽으로 이어져 공정 순서대로 읽혀요. 숫자를 설계 검토에 쓰려면 먼저 고쳐야 할 값이 셋 있어요.
+- 라이저 고도 +1,700 m가 풀이에 들어가지 않았어요. 라이저 압력강하가 약 1.1 bar뿐인데, 혼합 유체 밀도 545 kg/m³로 계산한 수두만 약 90 bar예요. 수정 요청으로도 배관 고도는 바꿀 수 없었어요.
+- TEE-100이 50/50으로 나뉘어 연료가스가 75.5 t/h예요. 설계는 4 %(약 6.0 t/h)였어요. 비율을 바꾸는 수정 요청은 사본 시험에서 막혔어요.
+- 해수 주입 유량이 1,650 m³/h 대신 100 kmol/h(1.8 t/h)로 들어갔고, 제품 이름(Stabilised Crude, Gas Injection, Water Injection)은 `P-100-Out` 같은 기본 이름으로 바뀌었어요.
+- 배관은 단열로 계산했어요. 주변 온도와 열전달계수를 주지 않았기 때문이에요.
+
+</details>
+
 ## 설치와 업데이트
 
 1. [릴리스 페이지](https://github.com/wjgoarxiv/hysys-companion-releases/releases/latest)에서 `HYSYSCompanion_Native_Setup_<버전>.exe` 를 받아요.
@@ -808,7 +845,7 @@ The nine cases below are demonstration cases built for testing; the numbers come
 | 8 | <a href="assets/cases/ccs_co2_compression.png"><img src="assets/cases/ccs_co2_compression.png" width="860" alt="Aspen HYSYS V11 PFD of ccs_co2_compression.hsc"></a><br>**CO2 compression for CCS in winter** (`ccs_co2_compression.hsc`)<br>Captured CO2 (150 kPa, 40 °C, 125 t/h, 95.5 % CO2 with N2, methane and ethane impurities) is compressed in four stages by K-501 to K-504, passing a seawater cooler (E-501 to E-504) and a KO drum (V-501 to V-503) at each stage, and sent as dense phase at 15,000 kPa. At the design point the E-503 outlet is 30 °C and the fourth-stage suction is 4,720 kPa and 30.0 °C. Equipment conditions: each stage's suction gas must be at least 10 °C above its dew point, V-503 has no design for liquid CO2, K-504 motor 3,000 kW, four-stage total power limit 14,000 kW. |
 | 9 | <a href="assets/cases/fsru_regas_recondenser.png"><img src="assets/cases/fsru_regas_recondenser.png" width="860" alt="Aspen HYSYS V11 PFD of fsru_regas_recondenser.hsc"></a><br>**FSRU regasification: night turndown and ship-to-ship transfer** (`fsru_regas_recondenser.hsc`)<br>Cargo LNG 400 t/h (120 kPa, -161.2 °C) → booster pump P-601 → 800 kPa. Cargo BOG 9 t/h (120 kPa, -130 °C, 14 mol% N₂) → compressor K-601 → 800 kPa. Both mix in the recondenser (MIX-601 + V-601), then HP pump P-602 takes it to 9,500 kPa and seawater vaporizer E-601 sends it out at 5 °C. Base: send-out 409 t/h, vent 0 kg/h, P-601 238.4 kW, P-602 2,956.1 kW, K-601 557.2 kW, E-601 75,946.5 kW. Ratings: P-601 400 kW, P-602 3,500 kW, K-601 700 kW, E-601 90 MW. |
 | 10 | <a href="assets/cases/saf_hp_lp_flash_dynamics.png"><img src="assets/cases/saf_hp_lp_flash_dynamics.png" width="860" alt="300 s Aspen HYSYS Dynamics transient response of saf_hp_lp_flash_stabilization_dyn.hsc"></a><br>**SAF two-stage flash stabilization (Steady-State + 300 s Dynamics)** (`saf_hp_lp_flash_stabilization_dyn.hsc`)<br>Built from words on v0.10.54 with Peng-Robinson: SAF hydroprocessing effluent (`SAF_Feed`, 50 °C, 4,500 kPa, 1,000 kgmol/h, 79,724.8 kg/h; H2/C1/C3/C6 + C8–C14 paraffins) → inlet valve `VLV-100` (4,000 kPa) → HP separator `V-100` (`H2_Recycle_Gas` 1,918.2 kg/h + `HP_SAF_Liquid` 77,806.6 kg/h) → letdown valve `VLV-101` (450 kPa) → LP stabilizer drum `V-101` (`LP_Fuel_Gas` 489.0 kg/h + `LP_SAF_Liquid`) → product valve `VLV-102` (200 kPa, `SAF_Product` 77,317.7 kg/h, 97.0 wt% recovery). `dynamics_ready=true` and `dynamics_prepare` added overhead gas valves (`V-100-H2_Recycle_Gas-V`, `V-101-LP_Fuel_Gas-V`) and auto level controllers (`LIC-V-100`, `LIC-V-101`), then ran a 300 s transient study in Aspen HYSYS Dynamics. |
-| 11 | <a href="assets/cases/guyana_fpso_production.png"><img src="assets/cases/guyana_fpso_production.png" width="860" alt="Aspen HYSYS V11 PFD of guyana_deepwater_fpso_production_v2.hsc after the flowsheet tidy: six subsea lines on the left, separation, gas compression and injection to the right"></a><br>**Deepwater FPSO production facility, after the flowsheet tidy** (`guyana_deepwater_fpso_production.hsc`)<br>From the left: six production lines (subsea flowline FL-* then riser RS-*, each 2,600 kmol/h at 160 bar and 85 °C), production header MIX-100, inlet choke VLV-100 (21 bar), three-phase separators V-100/V-101/V-102 (21, 6 and 1.8 bar, with heaters E-100 to 80 °C and E-101 to 90 °C between them), crude cooler E-102 (45 °C) and export pump P-100. Gas is compressed by K-100 (6.2 bar), K-101 (21 bar) and K-102 (70 bar, 9,917 kW), with a 40 °C cooler and a scrubber after each stage, then TEE-100 splits it into fuel gas and gas injection (K-103 to 180 bar, K-104 to 350 bar). The bottom row is the seawater injection pumps P-101/P-102 (310 bar). The picture is `_v2.hsc` after **Tidy flowsheet** placed the 129 icons in 27 columns, captured in HYSYS V11; units, connections and values did not change. Known limits: the riser elevation of +1,700 m did not reach the solve (RS-N1 drops only 1.1 bar), TEE-100 split 50/50, and the seawater flow went in as 100 kmol/h. TEG dehydration (X-100) was left out so the case would converge. |
+| 11 | <a href="assets/cases/guyana_fpso_production.png"><img src="assets/cases/guyana_fpso_production.png" width="860" alt="Aspen HYSYS V11 PFD of guyana_deepwater_fpso_production_v2.hsc after the flowsheet tidy: six subsea lines on the left, separation, gas compression and injection to the right"></a><br>**Deepwater FPSO production facility, after the flowsheet tidy** (`guyana_deepwater_fpso_production.hsc`)<br>From the left: six production lines (subsea flowline FL-* then riser RS-*, each 2,600 kmol/h at 160 bar and 85 °C), production header MIX-100, inlet choke VLV-100 (21 bar), three-phase separators V-100/V-101/V-102 (21, 6 and 1.8 bar, with heaters E-100 to 80 °C and E-101 to 90 °C between them), crude cooler E-102 (45 °C) and export pump P-100. Gas is compressed by K-100 (6.2 bar), K-101 (21 bar) and K-102 (70 bar, 9,917 kW), with a 40 °C cooler and a scrubber after each stage, then TEE-100 splits it into fuel gas and gas injection (K-103 to 180 bar, K-104 to 350 bar). The bottom row is the seawater injection pumps P-101/P-102 (310 bar). The picture is `_v2.hsc` after **Tidy flowsheet** placed the 129 icons in 27 columns, captured in HYSYS V11; units, connections and values did not change. Three values are off: the riser elevation of +1,700 m did not reach the solve (RS-N1 drops only 1.1 bar), TEE-100 splits 50/50, and the seawater flow went in as 100 kmol/h. Case 11 under Details has the full account. TEG dehydration (X-100) was left out so the case would converge. |
 
 ### Details
 
@@ -1106,6 +1143,43 @@ Night change (LNG 150 t/h): vent 0, send-out 159 t/h, P-601 89.4 kW, P-602 1,178
 | `SAF_Product Mass Flow` | 77,318 kg/h | ~56,500 kg/h | Temporary ~27 % dip during HP drum accumulation before settling back |
 
 **Interpretation.** The entire workflow from natural-language description to converged steady-state mass balance (97.0 wt% SAF recovery), automated Dynamics preparation, and 300-second closed-loop PID transient response ran smoothly end to end. Scope note: automatic `dynamics_prepare` currently covers valve and separator trains (adding coolers, compressors, or columns requires manual Dynamics setup).
+
+</details>
+
+<details>
+<summary><b>11. Deepwater FPSO production facility: built from words, then tidied</b> · Can a whole deepwater FPSO be built from words with public data, and its PFD tidied?</summary>
+
+`guyana_deepwater_fpso_production.hsc` (after the tidy, `guyana_deepwater_fpso_production_v2.hsc`)
+
+**Situation.** The request was one case covering the whole facility, from the seabed to the topsides, based on public data for a deepwater FPSO (Liza Unity class: 220,000 bopd oil, 400 MMscfd gas, 250,000 bwpd water injection, about 1,700 m water depth, six 12-inch production lines with steel lazy-wave risers). The subsea pipes were to be close to real dimensions, and the PFD was to be tidied at the end.
+
+**Design input.**
+- Fluid: Peng-Robinson, 16 components (N2, CO2, C1 to C10, n-C15, n-C20, H2O). A 31.9 API crude with about 26 mol% produced water.
+- Subsea: six production lines from three drill centres, each 2,600 kmol/h at 160 bar and 85 °C. Flowlines of 3,600 to 6,600 m (elevation +50 to +150 m), then risers of 2,700 m (elevation +1,700 m). Every pipe has 0.273 m inside diameter, 0.3238 m outside diameter, 0.000046 m roughness and 10 segments.
+- Topsides: inlet choke to 21 bar, three three-phase separator stages (21, 6 and 1.8 bar), crude cooling to 45 °C and an export pump to 4 bar, three gas compression stages (6.2, 21 and 70 bar, each with a 40 °C cooler and a scrubber), a fuel gas split, two gas injection stages (180 and 350 bar) and seawater injection at 310 bar.
+
+**What the agent ran.** `new_case_from_words` made the draft; the agent answered the app's questions with `new_case_answer` and revised the draft a few times with `new_case_revise`. Once the copy solve converged it filed `request_open_new_case`, and a person approved it in the app. It then previewed the new layout with `pfd_tidy_preview` and filed `request_pfd_tidy`, approved the same way. Finally it tried to fix the riser elevation and the TEE-100 split with `change_request_create` and `change_request_trial`.
+- Component splitter X-100, standing in for TEG dehydration, kept the copy check from finishing, so it was removed and the V-105 gas goes straight to TEE-100.
+- The tidy placed 129 icons in 27 columns and saved a new version file, `_v2.hsc`. The HYSYS process (PID) stayed the same.
+
+**Results.**
+
+| Point | Pressure | Temperature | Flow | Note |
+|---|---:|---:|---:|---|
+| One production line, inlet | 160 bar | 85 °C | 163.1 t/h | vapour fraction 0.098 |
+| Six flowline outlets | 157.3 to 158.6 bar | 85.0 °C | 163.1 t/h per line | vapour fraction 0.10 to 0.11 |
+| Six riser outlets | 156.2 to 157.5 bar | 85.0 °C | 978.5 t/h in total | |
+| HP separator V-100 | 21 bar | 77.7 °C | gas 146.0, oil 762.4, water 70.1 t/h | |
+| Stabilised crude (P-100 outlet) | 4 bar | 45.1 °C | 733.0 t/h | E-102 duty 19,655 kW |
+| Produced water (MIX-101) | 1.8 bar | 78.1 °C | 70.1 t/h | |
+| Main compressor K-102 | 70 bar | 179.5 °C | 162.9 t/h | 9,917 kW |
+| Gas injection K-103 → K-104 | 180 → 350 bar | 119.8 / 83.5 °C | 75.5 t/h | 2,824 kW, 1,879 kW |
+
+**Interpretation.** A 42-unit case with six subsea lines, three separation stages, gas compression and injection was built from words and converged. After the tidy the production lines stand in a column on the left, and separation and compression run in one line to the right, so the PFD reads in process order. Three values need fixing before the numbers can feed a design review.
+- The riser elevation of +1,700 m did not reach the solve. Each riser loses about 1.1 bar, while the hydrostatic head alone, at a mixture density of 545 kg/m³, is about 90 bar. A change request could not set pipe elevation either.
+- TEE-100 splits 50/50, so fuel gas is 75.5 t/h against a design of 4 % (about 6.0 t/h). A change request for the ratio was stopped in the copy trial.
+- Seawater injection went in as 100 kmol/h (1.8 t/h) instead of 1,650 m³/h, and the product names (Stabilised Crude, Gas Injection, Water Injection) became default names such as `P-100-Out`.
+- The pipes are adiabatic, because no ambient temperature or heat transfer coefficient was given.
 
 </details>
 

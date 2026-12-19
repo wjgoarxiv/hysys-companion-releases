@@ -110,7 +110,7 @@ HYSYS Companion은 Aspen HYSYS 옆에서 쓰는 Windows 데스크톱 앱이에�
 - **PFD**: 장치나 스트림을 누르면 들어오고 나가는 흐름과 값을 보여줘요. "보기 방식"에서 **도면 보기**를 고르면 장치 기호가 들어간 PFD 도면으로 보고, 확대·축소·맞춤을 할 수 있어요.
 - **흐름도 아이콘 정리**: 케이스 홈의 "흐름도 아이콘 정리"를 누르면 공급은 왼쪽, 제품은 오른쪽으로 아이콘 위치만 정리해요. 장치·연결·값은 그대로예요. 결과는 새 버전 파일(`_vN.hsc`)로 저장하고 원본은 바꾸지 않아요. 외부 AI도 같은 작업을 요청할 수 있고, 앱에서 승인해야 실행돼요.
 - **도면 저장**: 케이스 홈과 새 케이스 초안의 흐름도를 표제란과 스트림 표가 있는 도면으로 SVG, PNG, PDF로 저장해요.
-- **Agent Link**: 외부 AI 도구(Claude Code, Claude Desktop, Codex CLI, Gemini CLI, Cursor, VS Code, Grok Build, OpenCode)를 버튼 한 번으로 연결해요. 연결 전에 **동작 미리보기**로 요청 → 도구 호출 → 승인 → HYSYS 적용 과정을 실제 케이스로 먼저 볼 수 있어요. 연결되면 승인 대기열, 도구 기록, 케이스 지표를 한 화면에서 지켜봐요. 쓰고 있는 에이전트 안에서 직접 등록하고 싶으면 도구 옆 **미리보기**를 누르세요. 이 PC의 실제 경로로 만든 등록 명령(CLI)이나 설정 내용(앱)과 확인 방법을 보여 주고, **명령 복사**로 바로 붙여 넣을 수 있어요.
+- **Agent Link**: 외부 AI 도구(Claude Code, Claude Desktop, Codex CLI, Gemini CLI, Cursor, VS Code, Grok Build, OpenCode)를 버튼 한 번으로 연결해요. 앱에 AI 계정이 없어도 연결한 도구가 새 케이스를 만들고 열린 케이스를 고칠 수 있어요. 연결 전에 **동작 미리보기**로 요청 → 도구 호출 → 승인 → HYSYS 적용 과정을 실제 케이스로 먼저 볼 수 있어요. 연결되면 승인 대기열, 도구 기록, 케이스 지표를 한 화면에서 지켜봐요. 쓰고 있는 에이전트 안에서 직접 등록하고 싶으면 도구 옆 **미리보기**를 누르세요. 이 PC의 실제 경로로 만든 등록 명령(CLI)이나 설정 내용(앱)과 확인 방법을 보여 주고, **명령 복사**로 바로 붙여 넣을 수 있어요.
 - **튜토리얼**: 실제 화면 위에서 16단계로 따라 해요. 단계마다 앱에서 녹화한 짧은 영상이 나오고, 누르면 크게 볼 수 있어요. 멈춘 곳부터 이어 할 수 있어요. 브라우저용 연습판은 [소개와 튜토리얼](#소개와-튜토리얼)에 있어요.
 
 ### 화면 둘러보기
@@ -592,7 +592,7 @@ TEG 25 % 감소안(40 → 30 kgmole/h, 입구 30 °C): 건조 가스 수분 65.6
 - Windows 10 또는 11
 - Aspen HYSYS (설치된 상태)
 - Microsoft Edge WebView2
-- AI 기능은 설정 > AI 계정에서 연결한 계정으로 동작해요. ChatGPT와 xAI Grok은 로그인으로 연결해요.
+- 앱 안의 AI 기능은 설정 > AI 계정에서 연결한 계정으로 동작해요. ChatGPT와 xAI Grok은 로그인으로 연결해요. Agent Link로 외부 AI 도구를 쓸 때는 앱에 AI 계정이 없어도 돼요.
 
 설치 파일에 필요한 구성 요소가 들어 있어요. 별도로 Python을 설치하지 않아도 돼요.
 
@@ -608,6 +608,20 @@ TEG 25 % 감소안(40 → 30 kgmole/h, 입구 30 °C): 건조 가스 수분 65.6
 <summary>HYSYS를 먼저 켜 둬야 하나요?</summary>
 
 HYSYS가 꺼져 있으면 앱에서 바로 켤 수 있어요. 켜지면 자동으로 연결돼요. 직접 켠 HYSYS는 앱이 쓸 수 없어서, 케이스 확인이 막히면 그 HYSYS를 먼저 닫으라고 안내해요.
+</details>
+
+<details>
+<summary>앱에 AI 계정이 없어도 쓸 수 있나요?</summary>
+
+네. 템플릿으로 만들거나, Agent Link로 Claude Code 같은 외부 AI 도구를 연결하세요. HYSYS가 꺼져 있으면 먼저 "HYSYS를 켜 줘"라고 말하세요. 그다음 이렇게 말해 보세요.
+
+| 해 볼 일 | 붙여 넣을 말 |
+|---|---|
+| 연결 확인 | HYSYS Companion으로 지금 열린 케이스와 계산 상태를 알려 줘. |
+| 새 케이스 (앱 AI 없이) | HYSYS Companion으로 새 케이스를 만들어 줘. 메탄 90 mol%, 에탄 10 mol% 가스 1,000 kgmole/h를 80 °C, 3,000 kPa로 받아서 쿨러로 35 °C까지 식혀 줘. 쿨러 압력 강하는 50 kPa, 물성 패키지는 Peng-Robinson. 원료 스트림 이름은 Feed, 쿨러 이름은 E-100으로 해 줘. 사본에서 수렴하면 열기 승인을 요청해 줘. |
+| 값 바꾸기 | 열린 케이스에서 Feed 온도를 90 °C로 바꿔 줘. 사본에서 먼저 풀어서 달라진 값을 보여 주고, 내가 좋다고 하면 적용 승인을 요청해 줘. |
+| 장치 추가 | E-100 뒤에 압력 강하 50 kPa인 밸브 VLV-100을 넣어 줘. 사본에서 수렴하는지 먼저 확인해 줘. |
+| 되돌리기 | 방금 적용한 변경을 되돌려 줘. |
 </details>
 
 <details>
@@ -724,7 +738,7 @@ Describe the process, or upload a PFD picture (PNG, JPEG or PDF), and the app sh
 - **PFD**: Click a unit or stream to see the flows in and out with their values. Pick **Sheet view** under "View" to see the flowsheet as a PFD drawing with equipment symbols, with zoom, zoom out and fit.
 - **Tidy flowsheet**: Press "Tidy flowsheet" on Case home to rearrange only the icon positions, feeds left and products right. Units, connections and values stay the same. The result is saved as a new version file (`_vN.hsc`) and the original is not changed. An outside AI can ask for the same thing, and it runs only after you approve it in the app.
 - **Drawing export**: Save the flowsheet from Case home or a new-case draft as a drawing with a title block and stream table, in SVG, PNG or PDF.
-- **Agent Link**: Connect an outside AI tool (Claude Code, Claude Desktop, Codex CLI, Gemini CLI, Cursor, VS Code, Grok Build, OpenCode) with one click. Before you connect, **See how it works** replays a real request (ask → tools → approve → apply in HYSYS). Once connected, watch the approval queue, tool timeline and case figures on one screen. To register it yourself from inside the agent you use, press **Preview** next to the tool: it shows the command (CLIs) or settings entry (apps) built from this PC's real paths and how to check it, with **Copy the command**.
+- **Agent Link**: Connect an outside AI tool (Claude Code, Claude Desktop, Codex CLI, Gemini CLI, Cursor, VS Code, Grok Build, OpenCode) with one click. The connected tool can build new cases and change the open one even when the app has no AI account of its own. Before you connect, **See how it works** replays a real request (ask → tools → approve → apply in HYSYS). Once connected, watch the approval queue, tool timeline and case figures on one screen. To register it yourself from inside the agent you use, press **Preview** next to the tool: it shows the command (CLIs) or settings entry (apps) built from this PC's real paths and how to check it, with **Copy the command**.
 - **Tutorial**: A 16-step walkthrough on the real screens; each step shows a short clip recorded from the app that opens larger on click, and it resumes where you stopped.
 
 ### A look at the screens
@@ -1206,7 +1220,7 @@ The name and logo policy is in [TRADEMARK.md](TRADEMARK.md).
 - Windows 10 or 11
 - Aspen HYSYS, installed
 - Microsoft Edge WebView2
-- AI features run on the account you connect in Settings > AI accounts. ChatGPT and xAI Grok connect by sign-in.
+- AI features inside the app run on the account you connect in Settings > AI accounts. ChatGPT and xAI Grok connect by sign-in. Using an outside AI tool through Agent Link needs no AI account in the app.
 
 The installer carries what the app needs. You do not need to install Python separately.
 
@@ -1222,6 +1236,20 @@ No. Nothing changes before you approve. A value change is previewed first, appli
 <summary>Do I have to start HYSYS first?</summary>
 
 If HYSYS is off, the app can start it for you and connects automatically. A HYSYS you started yourself cannot be used by the app; if the case check is blocked, the app tells you to close that HYSYS first.
+</details>
+
+<details>
+<summary>Can I use it without an AI account in the app?</summary>
+
+Yes. Start from a template, or connect an outside AI tool such as Claude Code through Agent Link. If HYSYS is off, say "Start HYSYS" first. Then try these.
+
+| Try | Paste this |
+|---|---|
+| Check the connection | With HYSYS Companion, tell me which case is open and whether it solved. |
+| A new case (no AI in the app) | Build a new case with HYSYS Companion. Take 1,000 kgmole/h of gas, 90 mol% methane and 10 mol% ethane, at 80 °C and 3,000 kPa, and cool it to 35 °C in a cooler with a 50 kPa pressure drop. Use Peng-Robinson, and name the feed stream Feed and the cooler E-100. If it converges on a copy, ask for approval to open it. |
+| Change a value | In the open case, set the Feed temperature to 90 °C. Solve it on a copy first and show me what moved, then ask for approval to apply it once I agree. |
+| Add a unit | Put a valve VLV-100 with a 50 kPa pressure drop after E-100. Check that it converges on a copy first. |
+| Undo | Undo the change you just applied. |
 </details>
 
 <details>
